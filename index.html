@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Marées Kerkennah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+:root{
+  /* Layout: one column for a phone. A live reading with a tide staff, the next swim window, then one tide curve you can scrub with swim windows drawn on it. */
+  --bg:#EAF2F3;
+  --surface:#FFFFFF;
+  --surface-2:#DCEAEC;
+  --ink:#0D2B34;
+  --ink-2:#47636C;
+  --line:#C6D9DC;
+  --water:#17708F;
+  --water-soft:rgba(23,112,143,.16);
+  --sea1:rgba(23,112,143,.27);
+  --on-water:#FFFFFF;
+  --sun:#E7A21C;--moon:#C9D3E6;
+  --vive-bg:#D4ECE3;--vive-fg:#1E6652;--morte-bg:#F3DCD8;--morte-fg:#86382F;
+  --sea2:rgba(23,112,143,.20);
+  --swim:#0B9A82;
+  --swim-ink:#06695A;
+  --swim-soft:rgba(11,154,130,.15);
+  --night:rgba(13,43,52,.09);
+  --font-display:'Space Grotesk','Inter',system-ui,sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#07161B;--surface:#0E242D;--surface-2:#133440;--ink:#E3F0F1;--ink-2:#92B1B8;--line:#1F414D;
+    --water:#62BBD9;--water-soft:rgba(98,187,217,.18);--sea1:rgba(98,187,217,.30);--on-water:#04222C;--sun:#F2B94B;--moon:#D9E2F2;--vive-bg:#17463D;--vive-fg:#86D9C1;--morte-bg:#4A2825;--morte-fg:#F0AFA6;--sea2:rgba(98,187,217,.22);--swim:#34D3B1;--swim-ink:#34D3B1;--swim-soft:rgba(52,211,177,.17);--night:rgba(0,0,0,.30);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#07161B;--surface:#0E242D;--surface-2:#133440;--ink:#E3F0F1;--ink-2:#92B1B8;--line:#1F414D;
+  --water:#62BBD9;--water-soft:rgba(98,187,217,.18);--sea1:rgba(98,187,217,.30);--on-water:#04222C;--sun:#F2B94B;--moon:#D9E2F2;--vive-bg:#17463D;--vive-fg:#86D9C1;--morte-bg:#4A2825;--morte-fg:#F0AFA6;--sea2:rgba(98,187,217,.22);--swim:#34D3B1;--swim-ink:#34D3B1;--swim-soft:rgba(52,211,177,.17);--night:rgba(0,0,0,.30);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;
+  padding-block:20px 32px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.app{max-width:560px;margin-inline:auto;display:grid;gap:14px}
+h1,h2,p,dl,dd{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--swim);outline-offset:2px}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)}
+.muted{color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums}
+
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--font-display);font-weight:600;font-size:26px;line-height:1.1;text-wrap:balance}
+.clock{font-size:13px;color:var(--ink-2);text-align:right;font-variant-numeric:tabular-nums}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+
+/* Live reading */
+.now{position:relative;overflow:hidden;isolation:isolate;contain:paint;min-height:340px;border:2px solid var(--water);border-radius:20px;box-shadow:0 6px 22px var(--water-soft);display:grid;place-items:center;text-align:center;padding:22px 16px}
+.now-body{position:relative;z-index:1;display:grid;justify-items:center;gap:10px;max-width:100%}
+.level{font-family:var(--font-display);font-weight:600;font-size:80px;line-height:1;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;justify-content:center;gap:6px}
+.level small{font-size:22px;font-weight:500;color:var(--ink-2)}
+.trend{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;background:var(--water-soft);color:var(--water);white-space:nowrap}
+.pill.ok{background:var(--swim-soft);color:var(--swim-ink)}
+.pill.off{background:var(--surface-2);color:var(--ink-2)}
+.now .pill{background:var(--surface);border:1px solid var(--line);font-size:13px;padding:4px 12px}
+.now-swim{width:100%;display:grid;justify-items:center;gap:4px;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.now-swim .swim-when{font-size:26px}
+.now-next{font-size:19px;font-variant-numeric:tabular-nums;text-wrap:balance}
+.now-next b{font-weight:700}
+.trend-row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.trend.k-vive{background:var(--vive-bg);color:var(--vive-fg)}
+.trend.k-morte{background:var(--morte-bg);color:var(--morte-fg)}
+.trend{background:var(--surface-2);color:var(--ink-2);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.swim-title{font-family:var(--font-display);font-weight:600;font-size:17px;color:var(--swim-ink)}
+.now-rule{width:100%;height:1px;background:var(--line);margin-top:6px}
+.halo{transform-box:fill-box;transform-origin:center;animation:glow 3.6s ease-in-out infinite}
+@keyframes glow{0%,100%{opacity:.05;transform:scale(.6)}50%{opacity:.65;transform:scale(1.15)}}
+.mini{display:block;width:min(260px,100%);height:auto;overflow:visible}
+.now-next span{display:block;font-size:13px;color:var(--ink-2)}
+.sea-clip{position:absolute;inset:0;overflow:hidden;border-radius:inherit;z-index:0;pointer-events:none}
+.sea{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--sea1);z-index:0;transition:height 2.4s cubic-bezier(.22,.8,.3,1);pointer-events:none}
+.wave{position:absolute;left:0;bottom:calc(100% - 1px);width:200%;height:16px;display:block;animation:drift 9s linear infinite}
+.wave path{fill:var(--sea1)}
+.wave.w2{height:13px;bottom:calc(100% - 1px);animation-duration:6s;animation-direction:reverse}
+.wave.w2 path{fill:var(--sea2)}
+.now-next{display:block;width:max-content;max-width:100%;white-space:nowrap;background:var(--surface-2);color:var(--ink-2);border-radius:999px;padding:7px 18px;font-size:16px;font-weight:600}
+@media (max-width:360px){.now-next{font-size:14px;padding:6px 14px}}
+.now-next b{font-weight:700}
+.mini text{font-family:var(--font-body);font-size:12px;font-weight:600;fill:var(--ink);font-variant-numeric:tabular-nums}
+@keyframes drift{to{transform:translateX(-50%)}}
+
+/* Swim */
+.swim{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px}
+.swim-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:500;color:var(--ink-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.swim-when{font-family:var(--font-display);font-weight:600;font-size:28px;line-height:1.15;color:var(--swim-ink);font-variant-numeric:tabular-nums;text-wrap:balance}
+.swim-sub{font-size:14px;color:var(--ink-2)}
+.checks{display:flex;gap:6px;flex-wrap:wrap}
+.checks span{font-size:12px;font-weight:500;border-radius:999px;padding:3px 10px;background:var(--swim-soft);color:var(--swim-ink)}
+.later{display:grid;gap:6px}
+.later button.win{display:flex;justify-content:space-between;gap:10px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;font-size:14px;font-variant-numeric:tabular-nums}
+.later button.win span:last-child{color:var(--ink-2);font-size:13px}
+.hint{font-size:12px;color:var(--ink-2)}
+
+/* Chart */
+.chartcard{padding:16px 0 12px}
+.chartcard>*{margin-inline:16px}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-top:10px;scroll-snap-type:x proximity}
+.chip{flex:0 0 auto;min-width:50px;display:grid;justify-items:center;gap:1px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:6px 8px 5px;scroll-snap-align:start}
+.chip .wk{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2);font-weight:600}
+.chip .dn{font-family:var(--font-display);font-weight:600;font-size:18px;line-height:1.1}
+.chip .dot{width:6px;height:6px;border-radius:50%;background:transparent}
+.chip .dot.on{background:var(--swim)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip[aria-pressed="true"] .wk{color:var(--bg);opacity:.75}
+.chip[aria-pressed="true"] .dot.on{background:var(--swim)}
+.datebar{justify-content:center;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.datebar input{font:inherit;font-size:15px;font-weight:500;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px;min-width:0;flex:1 1 150px;max-width:220px;font-variant-numeric:tabular-nums}
+.datebar .step{width:40px;height:40px;border:1px solid var(--line);background:var(--surface);border-radius:10px;font-size:22px;line-height:1;display:grid;place-items:center;padding:0 0 3px}
+.datebar .step:hover{background:var(--surface-2)}
+.readout{justify-content:center;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin-top:8px;min-height:30px;font-variant-numeric:tabular-nums}
+.chartcard>.eyebrow{text-align:center}
+.readout .ar{font-size:22px;font-weight:600;line-height:1;color:var(--water)}
+.readout .rt{font-family:var(--font-display);font-weight:600;font-size:20px}
+.readout .rv{font-weight:600}
+.link{border:0;background:none;padding:0;font-size:13px;color:var(--water);text-decoration:underline;text-underline-offset:2px}
+#chart{margin-inline:0;margin-top:4px}
+#chart svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#chart text{font-family:var(--font-body);font-variant-numeric:tabular-nums}
+.legend{justify-content:center;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+
+/* Tides of the day */
+.weekcard{display:grid;gap:10px}
+.tablewrap{overflow-x:auto}
+.weekcard table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.weekcard th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:0 10px 8px 0}
+.weekcard td{padding:10px 10px 10px 0;border-top:1px solid var(--line);vertical-align:top}
+.weekcard td:last-child,.weekcard th:last-child{padding-right:0}
+.weekcard td{white-space:nowrap}
+.weekcard td small{display:block;color:var(--ink-2);font-size:12px}
+.weekcard tr.today td:first-child{font-weight:600}
+.weekcard .go{color:var(--swim-ink);font-weight:600}
+.weekcard .none{color:var(--ink-2)}
+.monthcard{display:grid;gap:12px}
+.monthcard>.eyebrow,.monthcard>.hint{text-align:center}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);text-align:center;padding-bottom:2px}
+.cell{display:grid;place-items:center;min-height:40px;border-radius:10px;background:var(--surface-2);color:var(--ink-2);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.cell.k-vive{background:var(--vive-bg);color:var(--vive-fg)}
+.cell.k-morte{background:var(--morte-bg);color:var(--morte-fg)}
+.cell.today{outline:2px solid var(--ink);outline-offset:1px}
+.cell.empty{background:none}
+.nav{display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px;width:max-content;max-width:100%;margin-inline:auto}
+.nav a{padding:7px 20px;border-radius:999px;font-weight:600;font-size:14px;color:var(--ink-2);text-decoration:none}
+.nav a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.view{display:grid;gap:14px;min-width:0}
+.view[hidden],.wx-actions [hidden]{display:none}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 20px;font-weight:600;font-size:14px}
+.btn[disabled]{opacity:.55;cursor:default}
+.wxcard{display:grid;gap:14px}
+.wx-now{display:grid;justify-items:center;gap:8px;text-align:center}
+.wx-icon svg{width:68px;height:68px;display:block}
+.wx-temp{font-family:var(--font-display);font-weight:600;font-size:76px;line-height:1;font-variant-numeric:tabular-nums}
+.wx-temp small{font-size:28px;font-weight:500;color:var(--ink-2);vertical-align:top;margin-left:2px}
+.wx-cond{font-size:18px;font-weight:600}
+.wx-feels{color:var(--ink-2);font-size:14px}
+.wx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin:6px 0 0}
+.wx-stat{background:var(--surface-2);border-radius:12px;padding:10px 12px;text-align:left;min-width:0}
+.wx-stat dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+.wx-stat dd{margin:2px 0 0;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
+.wx-stat dd small{font-weight:400;font-size:13px;color:var(--ink-2)}
+.wx-empty{display:grid;gap:8px;justify-items:center;text-align:center;padding:10px 0}
+.wx-empty b{font-family:var(--font-display);font-size:20px;font-weight:600}
+.wx-empty span{color:var(--ink-2);font-size:14px;max-width:34ch;text-wrap:balance}
+.wx-bar{display:grid;justify-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.wx-upd{margin:0;font-size:12px;color:var(--ink-2);text-align:center}
+.wx-actions{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
+.wx-day{display:grid;grid-template-columns:minmax(0,1fr) 32px 46px auto;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.wx-day:first-child{border-top:0}
+.wx-day .d{font-weight:600}
+.wx-day .d small{display:block;font-weight:400;font-size:12px;color:var(--ink-2)}
+.wx-day svg{width:30px;height:30px;display:block}
+.wx-day .r{font-size:13px;color:var(--water);text-align:right}
+.wx-day .t{font-weight:600;white-space:nowrap}
+.wx-day .t span{color:var(--ink-2);font-weight:400}
+.wx-msg{font-size:14px;color:var(--ink-2);text-align:center;padding:6px 0}
+.wxfoot{font-size:12px;line-height:1.55;color:var(--ink-2);display:grid;gap:8px}
+.wxfoot p{margin:0}
+.wxfoot a{color:var(--water)}
+.sep{height:1px;background:var(--line);margin-block:6px}
+.skycard{display:grid;gap:12px}
+.skydate{font-family:var(--font-display);font-weight:600;font-size:20px;text-wrap:balance;margin-top:-4px}
+.sgroup{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.sgroup:first-child{border-top:0;padding-top:0}
+.sgroup h3{margin:0;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.sgroup dl{margin:0;display:grid;gap:4px}
+.srow{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+.srow dt{color:var(--ink-2)}
+.srow dd{margin:0;font-weight:600;text-align:right}
+.moonhead{display:flex;align-items:center;gap:12px;margin-block:2px 4px}
+.moonhead svg{width:44px;height:44px;flex:none}
+.moonhead b{display:block;font-size:16px}
+.moonhead span{font-size:13px;color:var(--ink-2)}
+.chartcard .tides{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.tides{display:grid;gap:0}
+.tides h2{text-align:center;font-family:var(--font-display);font-weight:600;font-size:18px;margin-bottom:4px}
+.tides .sub{text-align:center;font-size:13px;color:var(--ink-2);margin-bottom:6px}
+.row{display:grid;grid-template-columns:22px 1fr auto auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.row b{font-weight:600}
+.row .h{text-align:right;min-width:56px}
+.row svg{width:16px;height:16px}
+.sun{display:flex;gap:16px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+
+footer{font-size:12px;line-height:1.55;color:var(--ink-2);display:grid;gap:8px}
+
+@media (max-width:380px){.level{font-size:66px}.swim-when{font-size:24px}.row{grid-template-columns:20px 1fr auto}.row .h{grid-column:3}.row .dur{display:none}}
+@media (prefers-reduced-motion:reduce){.sea{transition:none}.wave{animation:none}.halo{animation:none;opacity:.3}}
+</style>
+
+</head>
+<body>
+<main class="app">
+  <header>
+    <div>
+      <p class="eyebrow">Îles Kerkennah · Tunisie</p>
+      <h1 id="pageTitle">Marées Kerkennah</h1>
+    </div>
+    <p class="clock" id="clock"></p>
+  </header>
+  <nav class="nav" aria-label="Pages">
+    <a href="#marees" data-v="marees" aria-current="page">Marées</a>
+    <a href="#meteo" data-v="meteo">Météo</a>
+  </nav>
+
+  <div class="view" id="view-marees">
+
+  <section class="card now" aria-labelledby="now-h">
+    <div class="sea-clip" aria-hidden="true"><div class="sea" id="sea">
+      <svg class="wave w2" viewBox="0 0 1200 16" preserveAspectRatio="none"><path d="M0 8 Q 75 0 150 8 T 300 8 T 450 8 T 600 8 T 750 8 T 900 8 T 1050 8 T 1200 8 V16 H0 Z"/></svg>
+      <svg class="wave" viewBox="0 0 1200 16" preserveAspectRatio="none"><path d="M0 8 Q 100 16 200 8 T 400 8 T 600 8 T 800 8 T 1000 8 T 1200 8 V16 H0 Z"/></svg>
+    </div></div>
+    <div class="now-body">
+      <p class="eyebrow" id="now-h">Niveau d’eau actuel</p>
+      <p class="level"><span id="lvl">0,00</span><small>m</small></p>
+      <p class="now-next" id="nextTide"></p>
+      <div class="now-rule" aria-hidden="true"></div>
+      <svg class="mini" id="miniCurve" viewBox="0 0 260 88" role="img" aria-label="Courbe du niveau d’eau entre la dernière et la prochaine marée"></svg>
+      <div class="trend-row"><p class="trend" id="trendTxt"></p><p class="trend" id="tideKind"></p></div>
+      <div class="now-swim">
+        <p class="swim-title" id="swimTitle">Vous pouvez nager</p>
+        <p class="swim-when" id="swimWhen"></p>
+        <p class="swim-sub" id="swimSub"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="sep" role="separator"></div>
+
+  <section class="card chartcard" aria-labelledby="chart-h">
+    <p class="eyebrow" id="chart-h">Courbe de marée · aujourd’hui</p>
+    <div class="datebar">
+      <button type="button" class="step" id="prevDay" aria-label="Jour précédent">‹</button>
+      <input type="date" id="datePick" aria-label="Choisir une date" min="2020-01-01" max="2040-12-31">
+      <button type="button" class="step" id="nextDay" aria-label="Jour suivant">›</button>
+      <button type="button" class="step" id="todayBtn" aria-label="Revenir à aujourd’hui" title="Aujourd’hui"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg></button>
+    </div>
+    <div class="readout" id="readout" aria-live="off"></div>
+    <div id="chart"></div>
+    <div class="legend">
+      <span><i style="background:var(--swim-soft);border:1px solid var(--swim)"></i><span id="legSwim">Baignade conseillée</span></span>
+      <span><i style="background:var(--night);border:1px solid var(--line)"></i>Nuit</span>
+    </div>
+    <div class="tides">
+      <h2 id="tides-h">Marées du jour</h2>
+      <p class="sub" id="tidesSub"></p>
+      <div id="tideRows"></div>
+    </div>
+  </section>
+
+  <div class="sep" role="separator"></div>
+
+  <section class="card weekcard" aria-labelledby="week-h">
+    <p class="eyebrow" id="week-h">Semaine · pleines mers de jour</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th scope="col">Jour</th><th scope="col">Pleine mer</th><th scope="col">Créneau pour nager</th></tr></thead>
+        <tbody id="weekBody"></tbody>
+      </table>
+    </div>
+    <p class="hint">Seules les pleines mers entre le lever et le coucher du soleil sont listées. Le créneau indique les heures où l’eau est haute et le courant faible.</p>
+  </section>
+
+  <div class="sep" role="separator"></div>
+
+  <section class="card monthcard" aria-labelledby="mon-h">
+    <p class="eyebrow" id="mon-h">Calendrier des marées</p>
+    <div class="datebar">
+      <button type="button" class="step" id="prevMon" aria-label="Mois précédent">‹</button>
+      <input type="month" id="monPick" aria-label="Choisir un mois" min="2020-01" max="2040-12">
+      <button type="button" class="step" id="nextMon" aria-label="Mois suivant">›</button>
+      <button type="button" class="step" id="monToday" aria-label="Revenir au mois en cours" title="Mois en cours"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none"/></svg></button>
+    </div>
+    <div class="mgrid" id="monGrid"></div>
+    <div class="legend">
+      <span><i style="background:var(--vive-bg);border:1px solid var(--vive-fg)"></i>Vives-eaux</span>
+      <span><i style="background:var(--surface-2);border:1px solid var(--ink-2)"></i>Marée moyenne</span>
+      <span><i style="background:var(--morte-bg);border:1px solid var(--morte-fg)"></i>Mortes-eaux</span>
+    </div>
+    <p class="hint">Selon l’amplitude de la journée : 1,10 m ou plus en vives-eaux, 0,75 m ou moins en mortes-eaux.</p>
+  </section>
+
+  <div class="sep" role="separator"></div>
+
+  <section class="card skycard" aria-labelledby="sky-h">
+    <p class="eyebrow" id="sky-h">Soleil, lune et calendrier</p>
+    <p class="skydate" id="skyDate"></p>
+    <div id="skyBody"></div>
+    <p class="hint">Date hégirienne calculée au calendrier civil. La Tunisie fixe les mois à l’observation du croissant, l’écart peut atteindre un jour. Ces infos suivent la date choisie sur la courbe.</p>
+  </section>
+
+  <footer>
+    <p>Prévisions calculées par un modèle harmonique (M2, S2, N2, K2) calé sur les horaires publiés pour Sfax et Kerkennah, dont ceux du 3 au 6 décembre 2026. L’écart typique est de 10 à 25 minutes. Les hauteurs sont indicatives, en mètres au-dessus du zéro des cartes. Le vent et la pression atmosphérique peuvent décaler le niveau réel. Heures de Tunisie (UTC+1).</p>
+    <p>À marée basse, les bancs découverts, les oursins et les chenaux à fort courant rendent la baignade risquée. Regarde l’eau sur place avant d’entrer.</p>
+  </footer>
+  </div>
+
+  <div class="view" id="view-meteo" hidden>
+    <section class="card wxcard" aria-labelledby="wx-h">
+      <p class="eyebrow" id="wx-h">Conditions actuelles</p>
+      <div id="wxNow"></div>
+      <div class="wx-bar">
+        <p class="wx-upd" id="wxUpd"></p>
+        <div class="wx-actions"><button type="button" class="btn" id="wxBtn">Charger la météo</button><button type="button" class="link" id="wxStop" hidden>Arrêter</button></div>
+      </div>
+    </section>
+
+    <div class="sep" role="separator"></div>
+
+    <section class="card" aria-labelledby="wxd-h">
+      <p class="eyebrow" id="wxd-h">7 prochains jours</p>
+      <div id="wxDays"></div>
+    </section>
+
+    <footer class="wxfoot" id="wxFoot">
+      <p>Prévisions fournies par Open-Meteo, chargées à l’ouverture de la page et actualisables à tout moment. La dernière réponse est conservée sur cet appareil.</p>
+      <p id="wxSrc"></p>
+    </footer>
+  </div>
+</main>
+
+<script>
+(function(){
+'use strict';
+/*MODEL*/
+const HR=3600000, DAY=86400000, TZ=HR; /* Tunisie : UTC+1 toute l'année */
+const K={Z0:0.9969843769259346,M2:[0.09825805387264931,0.3613876971162554],S2:[-0.05879072277979378,0.25110993684737776],N2:[0.027949395019354832,0.08234791264742937],K2:[-0.023146912474152435,0.10545814374300384]};
+function astro(t){
+  const JD=t/DAY+2440587.5, Tc=(JD-2451545)/36525;
+  const s=218.3164477+481267.88123421*Tc, h=280.46646+36000.76983*Tc, p=83.3532465+4069.0137287*Tc;
+  const ut=((t/HR)%24+24)%24, r=Math.PI/180;
+  return {M2:(30*ut+2*h-2*s)*r, S2:30*ut*r, N2:(30*ut+2*h-3*s+p)*r, K2:(30*ut+2*h)*r};
+}
+function level(t){
+  const a=astro(t); let v=K.Z0;
+  for(const k of ['M2','S2','N2','K2']) v+=K[k][0]*Math.cos(a[k])+K[k][1]*Math.sin(a[k]);
+  return v;
+}
+function rate(t){ return (level(t+180000)-level(t-180000))*10; } /* m/h */
+function dayStart(t){ return Math.floor((t+TZ)/DAY)*DAY-TZ; }
+function sunTimes(d0){
+  const lat=34.7, lon=11.2, r=Math.PI/180;
+  const JD=(d0+12*HR)/DAY+2440587.5;
+  const n=Math.ceil(JD-2451545+0.0008);
+  const Js=n-lon/360;
+  const M=(357.5291+0.98560028*Js)%360;
+  const C=1.9148*Math.sin(M*r)+0.02*Math.sin(2*M*r)+0.0003*Math.sin(3*M*r);
+  const lam=(M+C+180+102.9372)%360;
+  const Jt=2451545+Js+0.0053*Math.sin(M*r)-0.0069*Math.sin(2*lam*r);
+  const dec=Math.asin(Math.sin(lam*r)*Math.sin(23.4397*r));
+  const c=(Math.sin(-0.833*r)-Math.sin(lat*r)*Math.sin(dec))/(Math.cos(lat*r)*Math.cos(dec));
+  const w=Math.acos(Math.max(-1,Math.min(1,c)))/r;
+  const f=J=>(J-2440587.5)*DAY;
+  return {rise:f(Jt-w/360), set:f(Jt+w/360)};
+}
+function extremes(t0,t1){
+  const step=120000, out=[];
+  let vm=level(t0-step), v0=level(t0), vp;
+  for(let t=t0;t<t1;t+=step){
+    vp=level(t+step);
+    if((v0>vm&&v0>=vp)||(v0<vm&&v0<=vp)){
+      const den=vm-2*v0+vp, off=den?0.5*(vm-vp)/den:0, te=t+off*step;
+      out.push({t:te,h:level(te),hi:v0>vm});
+    }
+    vm=v0; v0=vp;
+  }
+  return out;
+}
+const PROFILES={adulte:{minL:1.00,maxR:0.22},enfant:{minL:1.10,maxR:0.15}};
+function windows(from,to,prof){
+  const P=PROFILES[prof], step=300000, out=[], sun={};
+  let cur=null;
+  for(let t=from;t<to;t+=step){
+    const d=dayStart(t), sn=sun[d]||(sun[d]=sunTimes(d));
+    const L=level(t), R=Math.abs(rate(t));
+    const ok=t>=sn.rise+20*60000 && t<=sn.set-30*60000 && L>=P.minL && R<=P.maxR;
+    if(ok){
+      const q=0.5*Math.min(1,(L-P.minL)/0.45)+0.5*(1-R/P.maxR);
+      if(!cur) cur={s:t,e:t+step,sum:0,n:0,max:0};
+      cur.e=t+step; cur.sum+=q; cur.n++; cur.max=Math.max(cur.max,L);
+    } else if(cur){ out.push(cur); cur=null; }
+  }
+  if(cur) out.push(cur);
+  return out.filter(w=>w.e-w.s>=40*60000).map(w=>({s:w.s,e:w.e,max:w.max,q:w.sum/w.n}));
+}
+/*END-MODEL*/
+
+/* ---- Lune et calendrier ---- */
+const RAD=Math.PI/180, MLAT=34.7, MLON=11.2;
+const msin=x=>Math.sin(x*RAD), mcos=x=>Math.cos(x*RAD);
+function moonPos(t){
+  const Tc=(t/DAY+2440587.5-2451545)/36525;
+  const Lp=218.3164477+481267.88123421*Tc, D=297.8501921+445267.1114034*Tc, M=357.5291092+35999.0502909*Tc, Mp=134.9633964+477198.8675055*Tc, F=93.272095+483202.0175233*Tc;
+  const lon=Lp+6.289*msin(Mp)+1.274*msin(2*D-Mp)+0.658*msin(2*D)+0.214*msin(2*Mp)-0.186*msin(M)-0.114*msin(2*F)+0.059*msin(2*D-2*Mp)+0.057*msin(2*D-M-Mp)+0.053*msin(2*D+Mp)+0.046*msin(2*D-M)+0.041*msin(Mp-M)-0.035*msin(D)-0.030*msin(M+Mp);
+  const lat=5.128*msin(F)+0.281*msin(Mp+F)+0.278*msin(Mp-F)+0.173*msin(2*D-F)+0.055*msin(2*D-Mp+F)+0.046*msin(2*D-Mp-F);
+  const par=0.9508+0.0518*mcos(Mp)+0.0095*mcos(2*D-Mp)+0.0078*mcos(2*D)+0.0028*mcos(2*Mp);
+  const eps=23.4393-0.013*Tc;
+  const ra=Math.atan2(msin(lon)*mcos(eps)-Math.tan(lat*RAD)*msin(eps),mcos(lon))/RAD;
+  const dec=Math.asin(msin(lat)*mcos(eps)+mcos(lat)*msin(eps)*msin(lon))/RAD;
+  const sunL=280.46646+36000.76983*Tc+(1.9146-0.004817*Tc)*msin(M)+0.019993*msin(2*M);
+  return {ra:ra,dec:dec,par:par,elong:(((lon-sunL)%360)+360)%360};
+}
+function moonAlt(t){
+  const p=moonPos(t), gm=280.46061837+360.98564736629*(t/DAY+2440587.5-2451545);
+  const H=gm+MLON-p.ra;
+  const alt=Math.asin(msin(MLAT)*msin(p.dec)+mcos(MLAT)*mcos(p.dec)*mcos(H))/RAD;
+  return alt-(0.7275*p.par-0.5667);
+}
+function moonEvents(d0){
+  let rise=null,set=null;const step=300000;let prev=moonAlt(d0);
+  for(let t=d0+step;t<=d0+DAY;t+=step){
+    const a=moonAlt(t);
+    if(prev<0&&a>=0&&rise==null)rise=t-step+step*(-prev)/(a-prev);
+    if(prev>=0&&a<0&&set==null)set=t-step+step*prev/(prev-a);
+    prev=a;
+  }
+  return {rise:rise,set:set};
+}
+const PHASES=['Nouvelle lune','Premier croissant','Premier quartier','Gibbeuse croissante','Pleine lune','Gibbeuse décroissante','Dernier quartier','Dernier croissant'];
+function phaseName(e){return PHASES[Math.floor(((e+22.5)%360)/45)];}
+function moonSvg(e){
+  const r=20,c=22,k=(1-mcos(e))/2,rx=Math.abs(mcos(e))*r,wax=e<180,cres=k<0.5;
+  let lit='';
+  if(k>0.985)lit='<circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="#F1E8C2"/>';
+  else if(k>0.015){
+    const d=wax
+      ?'M'+c+' '+(c-r)+' A'+r+' '+r+' 0 0 1 '+c+' '+(c+r)+' A'+rx.toFixed(2)+' '+r+' 0 0 '+(cres?0:1)+' '+c+' '+(c-r)+'Z'
+      :'M'+c+' '+(c-r)+' A'+r+' '+r+' 0 0 0 '+c+' '+(c+r)+' A'+rx.toFixed(2)+' '+r+' 0 0 '+(cres?1:0)+' '+c+' '+(c-r)+'Z';
+    lit='<path d="'+d+'" fill="#F1E8C2"/>';
+  }
+  return '<svg viewBox="0 0 44 44" role="img" aria-label="Phase de la lune"><circle cx="'+c+'" cy="'+c+'" r="'+r+'" fill="var(--ink-2)" fill-opacity=".35" stroke="var(--line)"/>'+lit+'</svg>';
+}
+const HIJ=['Mouharram','Safar','Rabie al-awwal','Rabie ath-thani','Joumada al-oula','Joumada ath-thania','Rajab','Chaabane','Ramadan','Chaoual','Dhou al-qiida','Dhou al-hijja'];
+let hijF=null;
+try{hijF=new Intl.DateTimeFormat('en-u-ca-islamic-civil',{timeZone:'UTC',day:'numeric',month:'numeric',year:'numeric'});}catch(e){}
+function hijri(t){
+  if(!hijF)return null;
+  const o={};
+  try{hijF.formatToParts(t).forEach(function(q){if(q.type==='day'||q.type==='month'||q.type==='year')o[q.type]=+q.value;});}catch(e){return null;}
+  return (o.day&&o.month&&o.year)?o:null;
+}
+
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const fm=v=>v.toFixed(2).replace('.',',');
+const hhmm=t=>{const d=new Date(t+TZ);return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes());};
+const fdur=ms=>{const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60),r=m%60;return h?(r?h+' h '+pad(r):h+' h'):r+' min';};
+const mk=o=>new Intl.DateTimeFormat('fr-FR',Object.assign({timeZone:'UTC'},o));
+const dfLong=mk({weekday:'long',day:'numeric',month:'long'});
+const dfShort=mk({weekday:'short',day:'numeric',month:'short'});
+const dfWk=mk({weekday:'short'});
+const dfDay=mk({day:'numeric'});
+const lbl=(d0,f)=>f.format(new Date(d0+TZ));
+const YMAX=1.9;
+
+const S={prof:'adulte',off:0,today0:0,cursor:null,wins:[]};
+
+function dayWord(d0){
+  const off=Math.round((d0-S.today0)/DAY);
+  if(off===0)return 'Aujourd’hui';
+  if(off===1)return 'Demain';
+  return lbl(d0,dfShort);
+}
+function trendOf(R){return Math.abs(R)<0.03?'Étale':(R>0?'Montante':'Descendante');}
+function quality(q){return q>=0.62?'Excellent':(q>=0.42?'Bon':'Correct');}
+function status(t){
+  const P=PROFILES[S.prof], sn=sunTimes(dayStart(t)), L=level(t), R=rate(t);
+  let tag,ok=false;
+  if(t<sn.rise+20*60000||t>sn.set-30*60000)tag='Nuit ou lumière faible';
+  else if(L<P.minL)tag='Eau trop basse';
+  else if(Math.abs(R)>P.maxR)tag='Courant plus marqué';
+  else{tag='Baignade conseillée';ok=true;}
+  return {L,R,tag,ok};
+}
+function computeWins(){S.wins=windows(S.today0,S.today0+8*DAY,S.prof);}
+function selWins(d0){return windows(d0,d0+DAY,'adulte');}
+const pickStr=d0=>new Date(d0+TZ).toISOString().slice(0,10);
+function syncDate(){
+  const d0=S.today0+S.off*DAY;
+  $('datePick').value=pickStr(d0);
+  $('chart-h').textContent='Courbe de marée · '+(S.off===0?'aujourd’hui':lbl(d0,dfLong));
+  const ws=selWins(d0);
+  $('legSwim').textContent='Baignade conseillée '+(ws.length?'de '+ws.map(function(w){return hhmm(w.s)+' à '+hhmm(w.e);}).join(' et de '):': aucun créneau ce jour');
+}
+function goDay(off){S.off=off;S.cursor=null;renderAll();}
+$('prevDay').onclick=()=>goDay(S.off-1);
+$('nextDay').onclick=()=>goDay(S.off+1);
+$('todayBtn').onclick=()=>goDay(0);
+$('datePick').onchange=e=>{
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(e.target.value);
+  if(!m){syncDate();return;}
+  const d0=Date.UTC(+m[1],+m[2]-1,+m[3])-TZ;
+  goDay(Math.round((d0-S.today0)/DAY));
+};
+function curT(){
+  if(S.cursor!=null)return S.cursor;
+  const d0=S.today0+S.off*DAY;
+  if(S.off===0)return Date.now();
+  const w=selWins(d0)[0];
+  return w?Math.round((w.s+w.e)/2/300000)*300000:d0+12*HR;
+}
+
+/* ---------- Header + live reading ---------- */
+function renderClock(){
+  const n=Date.now();
+  $('clock').textContent=lbl(dayStart(n),dfLong)+' · '+hhmm(n);
+}
+/* Petite courbe sans texte : du dernier seuil au prochain, trait vertical = maintenant */
+function miniCurve(n,e,L){
+  const W=260,H=88,px=14,py=16;
+  const D=Math.max(e.t-n,45*60000), t0=n-D, t1=n+D;
+  let lo=e.h,hi=e.h;
+  for(let i=0;i<=40;i++){const v=level(t0+(t1-t0)*i/40);lo=Math.min(lo,v);hi=Math.max(hi,v);}
+  const X=t=>px+(t-t0)/(t1-t0)*(W-2*px);
+  const Y=v=>py+(1-(v-lo)/Math.max(0.05,hi-lo))*(H-2*py);
+  const path=(a,b,k)=>{let d='';for(let i=0;i<=k;i++){const t=a+(b-a)*i/k;d+=(i?'L':'M')+X(t).toFixed(1)+','+Y(level(t)).toFixed(1);}return d;};
+  const xn=X(n).toFixed(1), yn=Y(L).toFixed(1), ty=Y(e.h);
+  const guide=y=>'<line x1="'+px+'" x2="'+(W-px)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--ink-2)" stroke-width="1.2" stroke-dasharray="3 4"/>';
+  return guide(Y(hi))+guide(Y(lo))+
+    '<path d="'+path(t0,n,30)+'" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<path d="'+path(n,t1,30)+'" fill="none" stroke="var(--ink)" stroke-opacity=".55" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 8"/>'+
+    '<circle class="halo" cx="'+xn+'" cy="'+yn+'" r="15" fill="var(--water)" style="animation-delay:-'+((Date.now()%3600)/1000).toFixed(2)+'s"/>'+
+    '<circle cx="'+xn+'" cy="'+yn+'" r="6.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5"/>';
+}
+function dayRange(d0){
+  let lo=9,hi=-9;
+  for(let t=d0;t<=d0+DAY;t+=600000){const v=level(t);if(v<lo)lo=v;if(v>hi)hi=v;}
+  return hi-lo;
+}
+function tideKind(d0){
+  const r=dayRange(d0);
+  return r>=1.1?{k:'vive',label:'Vives-eaux'}:(r<=0.75?{k:'morte',label:'Mortes-eaux'}:{k:'moy',label:'Marée moyenne'});
+}
+function renderNow(){
+  const n=Date.now(), L=level(n), R=rate(n);
+  $('lvl').textContent=fm(L);
+  const tr=trendOf(R);
+  $('trendTxt').textContent=(tr==='Montante'?'↗ ':tr==='Descendante'?'↘ ':'')+tr+' · '+(R>=0?'+':'−')+fm(Math.abs(R))+' m/h';
+  const ex=extremes(n-9*HR,n+9*HR);
+  const e=ex.find(x=>x.t>n), pv=ex.filter(x=>x.t<=n).pop();
+  const tk=tideKind(dayStart(n)), tkEl=$('tideKind');
+  tkEl.textContent=tk.label;
+  tkEl.classList.remove('k-vive','k-morte');
+  if(tk.k!=='moy')tkEl.classList.add('k-'+tk.k);
+  const mins=Math.max(1,Math.round(((e?e.t:n)-n)/60000));
+  $('nextTide').innerHTML=e?'Mer '+(e.hi?'pleine':'basse')+' dans <b>'+(mins>=60?Math.floor(mins/60)+' h '+pad(mins%60)+' min':mins+' min')+'</b> ('+fm(e.h)+' m)':'';
+  $('miniCurve').innerHTML=e?miniCurve(n,e,L):'';
+  const pct=Math.min(1,Math.max(0,L/2))*100;
+  const sea=$('sea');
+  if(!seaInit){
+    seaInit=true;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{sea.style.height=pct+'%';}));
+  }else sea.style.height=pct+'%';
+}
+let seaInit=false;
+
+/* ---------- Swim card ---------- */
+function renderSwim(){
+  const n=Date.now();
+  const w=S.wins.find(x=>x.e>n);
+  const title=$('swimTitle'), when=$('swimWhen'), sub=$('swimSub');
+  if(!w){title.textContent='Pas de baignade conseillée';when.textContent='Cette semaine';sub.textContent='';return;}
+  const inNow=w.s<=n;
+  title.textContent='Vous pouvez nager';
+  when.textContent=inNow?'Maintenant, jusqu’à '+hhmm(w.e):dayWord(dayStart(w.s))+' · '+hhmm(w.s)+' – '+hhmm(w.e);
+  const lo=Math.min(level(Math.max(w.s,n)),level(w.e));
+  sub.textContent='Niveau d’eau entre '+fm(lo)+' et '+fm(w.max)+' m';
+}
+
+/* ---------- Chart ---------- */
+let lastW=0;
+const G={};
+function drawChart(){
+  const wrap=$('chart');
+  const W=Math.max(300,Math.floor(wrap.clientWidth)||340), H=236;
+  lastW=W;
+  const m={l:38,r:14,t:28,b:44}, pw=W-m.l-m.r, ph=H-m.t-m.b;
+  const d0=S.today0+S.off*DAY, d1=d0+DAY, n=Date.now();
+  const X=t=>m.l+(t-d0)/DAY*pw, Y=v=>m.t+(1-v/YMAX)*ph;
+  G.m=m;G.pw=pw;G.W=W;G.d0=d0;G.X=X;G.Y=Y;
+  const sn=sunTimes(d0);
+  let svg='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Courbe de marée, '+lbl(d0,dfLong)+'" tabindex="0" id="svgc">';
+  svg+='<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--water);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--water);stop-opacity:.04"/></linearGradient><clipPath id="cp"><rect x="'+m.l+'" y="'+m.t+'" width="'+pw+'" height="'+ph+'"/></clipPath></defs>';
+  /* night */
+  const xr=X(Math.min(Math.max(sn.rise,d0),d1)), xs=X(Math.min(Math.max(sn.set,d0),d1));
+  svg+='<rect x="'+m.l+'" y="'+m.t+'" width="'+(xr-m.l)+'" height="'+ph+'" fill="var(--night)"/>';
+  svg+='<rect x="'+xs+'" y="'+m.t+'" width="'+(m.l+pw-xs)+'" height="'+ph+'" fill="var(--night)"/>';
+  /* grid */
+  [0,0.5,1,1.5].forEach(v=>{
+    svg+='<line x1="'+m.l+'" x2="'+(m.l+pw)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)" stroke-width="1"/>';
+    svg+='<text x="'+(m.l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--ink-2)">'+(v===0?'0':String(v).replace('.',','))+' m</text>';
+  });
+  for(let h=0;h<24;h+=3){
+    svg+='<text x="'+X(d0+h*HR)+'" y="'+(m.t+ph+16)+'" text-anchor="'+(h===0?'start':'middle')+'" font-size="11" fill="var(--ink-2)">'+pad(h)+'h</text>';
+  }
+  /* swim windows */
+  selWins(d0).forEach(w=>{
+    const a=X(Math.max(w.s,d0)), b=X(Math.min(w.e,d1));
+    svg+='<rect x="'+a+'" y="'+m.t+'" width="'+(b-a)+'" height="'+ph+'" fill="var(--swim-soft)"/>';
+    svg+='<rect x="'+a+'" y="'+(m.t+ph+24)+'" width="'+(b-a)+'" height="6" rx="3" fill="var(--swim)"/>';
+  });
+  /* curve */
+  let line='';
+  for(let t=d0;t<=d1;t+=360000){line+=(line?'L':'M')+X(t).toFixed(1)+','+Y(level(t)).toFixed(1);}
+  svg+='<path d="'+line+'L'+X(d1)+','+Y(0)+'L'+X(d0)+','+Y(0)+'Z" fill="url(#ga)" clip-path="url(#cp)"/>';
+  svg+='<path d="'+line+'" fill="none" stroke="var(--water)" stroke-width="2.5" stroke-linejoin="round" clip-path="url(#cp)"/>';
+  /* extremes */
+  extremes(d0,d1).forEach(e=>{
+    const x=X(e.t), y=Y(e.h);
+    const anc=x<m.l+44?'start':(x>W-m.r-44?'end':'middle');
+    const tx=anc==='start'?x-4:(anc==='end'?x+4:x);
+    svg+='<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="var(--surface)" stroke="var(--water)" stroke-width="2"/>';
+    svg+='<text x="'+tx+'" y="'+(e.hi?y-10:y+19)+'" text-anchor="'+anc+'" font-size="11" font-weight="600" fill="var(--ink)">'+fm(e.h)+' m</text>';
+  });
+  /* now marker */
+  if(n>=d0&&n<d1){
+    const x=X(n);
+    svg+='<line x1="'+x+'" x2="'+x+'" y1="'+(m.t-4)+'" y2="'+(m.t+ph)+'" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3 3"/>';
+    const anc=x>W-m.r-40?'end':'middle';
+    svg+='<text x="'+(anc==='end'?x+2:x)+'" y="'+(m.t-10)+'" text-anchor="'+anc+'" font-size="11" font-weight="600" fill="var(--ink-2)">Maintenant</text>';
+  }
+  /* cursor */
+  svg+='<g id="cur"><line id="curLine" y1="'+m.t+'" y2="'+(m.t+ph)+'" stroke="var(--ink)" stroke-width="1.5"/><circle id="curDot" r="6" fill="var(--ink)" stroke="var(--surface)" stroke-width="2.5"/></g>';
+  svg+='</svg>';
+  wrap.innerHTML=svg;
+  bindChart();
+  setCursor(curT());
+}
+function setCursor(t){
+  const d0=G.d0;
+  t=Math.min(d0+DAY-1,Math.max(d0,t));
+  const x=G.X(t), y=G.Y(level(t));
+  const l=$('curLine'), d=$('curDot');
+  if(!l)return;
+  l.setAttribute('x1',x);l.setAttribute('x2',x);
+  d.setAttribute('cx',x);d.setAttribute('cy',y);
+  const st=status(t), tr=trendOf(st.R).toLowerCase();
+  const isNowDay=S.off===0, atNow=isNowDay&&S.cursor==null;
+  $('readout').innerHTML='<span class="rt">'+hhmm(t)+'</span><span class="rv">'+fm(st.L)+' m</span><span class="ar" aria-label="'+tr+'">'+(tr==='montante'?'↗':tr==='descendante'?'↘':'→')+'</span>'+'';
+}
+function bindChart(){
+  const svg=$('svgc');
+  const fromEvent=e=>{
+    const rc=svg.getBoundingClientRect(), x=(e.clientX-rc.left)*(G.W/rc.width);
+    const f=Math.min(1,Math.max(0,(x-G.m.l)/G.pw));
+    return Math.round((G.d0+f*DAY)/300000)*300000;
+  };
+  let down=false;
+  svg.addEventListener('pointerdown',e=>{down=true;try{svg.setPointerCapture(e.pointerId);}catch(_){}S.cursor=fromEvent(e);setCursor(S.cursor);});
+  svg.addEventListener('pointermove',e=>{if(down||e.pointerType==='mouse'){S.cursor=fromEvent(e);setCursor(S.cursor);}});
+  svg.addEventListener('pointerup',()=>{down=false;});
+  svg.addEventListener('pointercancel',()=>{down=false;});
+  svg.addEventListener('keydown',e=>{
+    const step=e.shiftKey?HR:600000;
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault();
+      S.cursor=(S.cursor!=null?S.cursor:curT())+(e.key==='ArrowRight'?step:-step);
+      S.cursor=Math.min(G.d0+DAY-1,Math.max(G.d0,S.cursor));
+      setCursor(S.cursor);
+    }
+  });
+}
+
+/* ---------- Tides of the selected day ---------- */
+function renderTides(){
+  const d0=S.today0+S.off*DAY, d1=d0+DAY;
+  const ex=extremes(d0,d1), sn=sunTimes(d0);
+  $('tides-h').textContent='Marées · '+dayWord(d0).replace(/^./,c=>c.toUpperCase());
+  const hs=ex.map(e=>e.h), range=hs.length?Math.max(...hs)-Math.min(...hs):0;
+  const kind=tideKind(d0).label.toLowerCase();
+  $('tidesSub').textContent=lbl(d0,dfLong)+' · marnage '+fm(range)+' m · '+kind;
+  const up='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3l5 8H3z" fill="var(--water)"/></svg>';
+  const dn='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13L3 5h10z" fill="var(--ink-2)"/></svg>';
+  $('tideRows').innerHTML=ex.map((e,i)=>{
+    const nx=ex[i+1];
+    return '<div class="row">'+(e.hi?up:dn)+'<span>'+(e.hi?'Pleine mer':'Basse mer')+'</span><b>'+hhmm(e.t)+'</b><span class="h">'+fm(e.h)+' m</span></div>';
+  }).join('');
+}
+
+function renderWeek(){
+  const rows=[];
+  for(let i=0;i<7;i++){
+    const d0=S.today0+i*DAY, d1=d0+DAY, sn=sunTimes(d0);
+    const highs=extremes(d0,d1).filter(e=>e.hi&&e.t>=sn.rise&&e.t<=sn.set);
+    const wins=S.wins.filter(w=>w.s>=d0&&w.s<d1);
+    const day=i===0?'Aujourd’hui':(i===1?'Demain':lbl(d0,dfShort));
+    const hc=highs.length?highs.map(e=>hhmm(e.t)+' · '+fm(e.h)+' m').join('<br>'):'<span class="none">De nuit seulement</span>';
+    const wc=wins.length?wins.map(w=>'<span class="go">'+hhmm(w.s)+' – '+hhmm(w.e)+'</span>').join('<br>'):'<span class="none">Aucun</span>';
+    rows.push('<tr'+(i===0?' class="today"':'')+'><td>'+day+'<small>'+(i<2?lbl(d0,dfShort):'')+'</small></td><td>'+hc+'</td><td>'+wc+'</td></tr>');
+  }
+  $('weekBody').innerHTML=rows.join('');
+}
+
+function renderSky(){
+  const d0=S.today0+S.off*DAY, sunT=sunTimes(d0), mid=d0+12*HR, mp=moonPos(mid), ev=moonEvents(d0);
+  const ill=Math.round((1-mcos(mp.elong))/2*100);
+  const row=function(a,b){return '<div class="srow"><dt>'+a+'</dt><dd>'+b+'</dd></div>';};
+  const hj=hijri(mid);
+  let cal='';
+  if(hj){
+    cal+=row('Date',hj.day+' '+HIJ[hj.month-1]+' '+hj.year);
+    if(hj.month===9)cal+=row('Ramadan','en cours · jour '+hj.day);
+    else{
+      let k=0;
+      for(let i=1;i<=400;i++){const q=hijri(mid+i*DAY);if(q&&q.month===9&&q.day===1){k=i;break;}}
+      if(k)cal+=row('Ramadan','dans '+k+' jours · vers le '+lbl(d0+k*DAY,dfShort));
+    }
+  }else cal=row('Date','indisponible');
+  $('skyDate').textContent=lbl(d0,dfLong).replace(/^./,function(c){return c.toUpperCase();});
+  $('skyBody').innerHTML=
+    '<div class="sgroup"><h3>Soleil</h3><dl>'+row('Lever',hhmm(sunT.rise))+row('Coucher',hhmm(sunT.set))+row('Durée du jour',fdur(sunT.set-sunT.rise))+'</dl></div>'+
+    '<div class="sgroup"><h3>Lune</h3><div class="moonhead">'+moonSvg(mp.elong)+'<div><b>'+phaseName(mp.elong)+'</b><span>'+ill+' % éclairée</span></div></div><dl>'+row('Lever',ev.rise!=null?hhmm(ev.rise):'aucun ce jour')+row('Coucher',ev.set!=null?hhmm(ev.set):'aucun ce jour')+'</dl></div>'+
+    '<div class="sgroup"><h3>Calendrier islamique</h3><dl>'+cal+'</dl></div>';
+}
+
+const DOW=['lun','mar','mer','jeu','ven','sam','dim'];
+const dfMonth=mk({month:'long',year:'numeric'});
+const dfMonthName=mk({month:'long'});
+function curMonth(){const td=new Date(S.today0+TZ);return {y:td.getUTCFullYear(),m:td.getUTCMonth()};}
+function renderMonth(){
+  if(!S.mon)S.mon=curMonth();
+  const y=S.mon.y, m=S.mon.m, first=Date.UTC(y,m,1), dim=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  const lead=(new Date(first).getUTCDay()+6)%7, mname=dfMonthName.format(new Date(first));
+  $('monPick').value=y+'-'+pad(m+1);
+  $('mon-h').textContent='Calendrier des marées · '+dfMonth.format(new Date(first));
+  let html=DOW.map(function(d){return '<span class="dow">'+d+'</span>';}).join('');
+  for(let i=0;i<lead;i++)html+='<span class="cell empty"></span>';
+  for(let d=1;d<=dim;d++){
+    const d0=first-TZ+(d-1)*DAY, k=tideKind(d0);
+    html+='<span class="cell k-'+k.k+(d0===S.today0?' today':'')+'" aria-label="'+d+' '+mname+', '+k.label+'">'+d+'</span>';
+  }
+  $('monGrid').innerHTML=html;
+}
+function goMonth(y,m){const d=new Date(Date.UTC(y,m,1));S.mon={y:d.getUTCFullYear(),m:d.getUTCMonth()};renderMonth();}
+$('prevMon').onclick=function(){if(!S.mon)S.mon=curMonth();goMonth(S.mon.y,S.mon.m-1);};
+$('nextMon').onclick=function(){if(!S.mon)S.mon=curMonth();goMonth(S.mon.y,S.mon.m+1);};
+$('monToday').onclick=function(){S.mon=null;renderMonth();};
+$('monPick').onchange=function(e){
+  const q=/^(\d{4})-(\d{2})$/.exec(e.target.value);
+  if(!q){renderMonth();return;}
+  goMonth(+q[1],+q[2]-1);
+};
+
+function renderAll(){syncDate();renderMonth();renderSky();renderNow();renderWeek();renderSwim();drawChart();renderTides();renderClock();}
+
+function tick(){
+  const t0=dayStart(Date.now());
+  if(t0!==S.today0){
+    S.off=S.off-Math.round((t0-S.today0)/DAY);
+    S.today0=t0;S.cursor=null;computeWins();renderAll();return;
+  }
+  renderClock();renderNow();renderSwim();
+  if(S.off===0&&S.cursor==null)drawChart();
+}
+
+
+
+/* ===================== Page Météo ===================== */
+const WX_KEY='kerk-meteo-om', WX_TTL=30*60000;
+const COND={clair:'Ciel dégagé',peu_nuageux:'Peu nuageux',nuageux:'Nuageux',couvert:'Couvert',brume:'Brume',averses:'Averses',pluie:'Pluie',orage:'Orages'};
+const CLOUD='<path d="M14 36h20a8 8 0 0 0 .9-15.95A10.5 10.5 0 0 0 14.6 22 7 7 0 0 0 14 36z" fill="var(--surface)" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>';
+const SUNR='<g stroke="var(--sun)" stroke-width="2.4" stroke-linecap="round"><path d="M24 4v5M24 39v5M4 24h5M39 24h5M9.9 9.9l3.5 3.5M34.6 34.6l3.5 3.5M9.9 38.1l3.5-3.5M34.6 13.4l3.5-3.5"/></g>';
+const ICONS={
+  clair:'<circle cx="24" cy="24" r="8.5" fill="var(--sun)"/>'+SUNR,
+  nuit:'<path d="M32 8a16 16 0 1 0 8 29A14 14 0 0 1 32 8z" fill="var(--moon)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  peu_nuageux:'<circle cx="18" cy="17" r="7" fill="var(--sun)"/><g stroke="var(--sun)" stroke-width="2.2" stroke-linecap="round"><path d="M18 4v3M5 17h3M8.8 7.8l2.1 2.1M27.2 7.8l-2.1 2.1"/></g><g transform="translate(5 6)">'+CLOUD+'</g>',
+  peu_nuageux_nuit:'<path d="M22 6a10 10 0 1 0 9 15 9 9 0 0 1-9-15z" fill="var(--moon)" stroke="currentColor" stroke-width="2"/><g transform="translate(5 6)">'+CLOUD+'</g>',
+  nuageux:CLOUD,
+  couvert:'<g transform="translate(-4 -6)" opacity=".55">'+CLOUD+'</g><g transform="translate(2 2)">'+CLOUD+'</g>',
+  brume:'<g transform="translate(0 -5)">'+CLOUD+'</g><path d="M10 38h28M14 43h20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  averses:'<g transform="translate(0 -5)">'+CLOUD+'</g><path d="M17 38l-2 5M25 38l-2 5M33 38l-2 5" stroke="var(--water)" stroke-width="2.6" stroke-linecap="round"/>',
+  pluie:'<g transform="translate(0 -6)">'+CLOUD+'</g><path d="M15 36l-3 8M22 36l-3 8M29 36l-3 8M36 36l-3 8" stroke="var(--water)" stroke-width="2.8" stroke-linecap="round"/>',
+  orage:'<g transform="translate(0 -6)">'+CLOUD+'</g><path d="M26 31l-6 8h6l-3 7 9-10h-6l3-5z" fill="var(--sun)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
+};
+function wxIcon(c,night){
+  let k=c||'nuageux';
+  if(night&&k==='clair')k='nuit';
+  if(night&&k==='peu_nuageux')k='peu_nuageux_nuit';
+  return '<svg viewBox="0 0 48 48" aria-hidden="true">'+(ICONS[k]||ICONS.nuageux)+'</svg>';
+}
+const num=v=>(typeof v==='number'&&isFinite(v))?v:null;
+const DIRS=['N','NE','E','SE','S','SO','O','NO'];
+const compass=deg=>DIRS[Math.round((((deg%360)+360)%360)/45)%8];
+const f0=v=>String(Math.round(v)).replace('-','−');
+const f1=v=>v.toFixed(1).replace('.',',');
+let wx=null, wxCtl=null, wxBusy=false, wxMsgKey='';
+
+function wxLoadCache(){try{const r=localStorage.getItem(WX_KEY);if(r){const o=JSON.parse(r);if(o&&o.cur&&o.at)return o;}}catch(e){}return null;}
+function wxSaveCache(o){try{localStorage.setItem(WX_KEY,JSON.stringify(o));}catch(e){}}
+const WX_URL='https://api.open-meteo.com/v1/forecast?latitude=34.7&longitude=11.2&timezone=Africa%2FTunis&forecast_days=7'
+  +'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index'
+  +'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max';
+const SEA_URL='https://marine-api.open-meteo.com/v1/marine?latitude=34.7&longitude=11.3&timezone=Africa%2FTunis&current=wave_height,sea_surface_temperature';
+/* Codes météo WMO -> icônes de l'application */
+function wmo(code){
+  if(code===0)return 'clair';
+  if(code===1||code===2)return 'peu_nuageux';
+  if(code===3)return 'couvert';
+  if(code===45||code===48)return 'brume';
+  if((code>=51&&code<=57)||(code>=80&&code<=86))return 'averses';
+  if(code>=61&&code<=77)return 'pluie';
+  if(code>=95)return 'orage';
+  return null;
+}
+async function getJson(url,signal){
+  const r=await fetch(url,{signal:signal});
+  if(!r.ok)throw new Error('http '+r.status);
+  return r.json();
+}
+const WX_MSG={other:'La météo n’a pas pu être chargée. Vérifie la connexion puis appuie sur Actualiser.'};
+function wxSetBusy(b){
+  wxBusy=b;
+  $('wxBtn').disabled=b;
+  $('wxBtn').textContent=b?'Chargement…':(wx?'Actualiser':'Charger la météo');
+  $('wxStop').hidden=!b;
+}
+async function wxFetch(){
+  if(wxBusy)return;
+  wxMsgKey='';
+  wxCtl=new AbortController();
+  wxSetBusy(true);
+  try{
+    /* La mer est facultative : la page reste utile si ce service ne répond pas */
+    const res=await Promise.all([getJson(WX_URL,wxCtl.signal),getJson(SEA_URL,wxCtl.signal).catch(function(){return null;})]);
+    const c=res[0].current, d=res[0].daily, m=(res[1]&&res[1].current)||{};
+    if(num(c.temperature_2m)==null)throw new Error('data');
+    wx={
+      at:Date.now(),
+      cur:{temp:num(c.temperature_2m),feels:num(c.apparent_temperature),cond:wmo(c.weather_code),wind:num(c.wind_speed_10m),dir:num(c.wind_direction_10m),gust:num(c.wind_gusts_10m),hum:num(c.relative_humidity_2m),uv:num(c.uv_index),sea:num(m.sea_surface_temperature),wave:num(m.wave_height)},
+      days:d.time.map(function(t,i){return {date:t,min:num(d.temperature_2m_min[i]),max:num(d.temperature_2m_max[i]),cond:wmo(d.weather_code[i]),rain:num(d.precipitation_probability_max[i]),wind:num(d.wind_speed_10m_max[i])};}),
+      src:[{url:'https://open-meteo.com/',title:'Données météo et marines : Open-Meteo.com (CC BY 4.0)'}]
+    };
+    wxSaveCache(wx);
+  }catch(e){
+    if(!e||e.name!=='AbortError')wxMsgKey='other';
+  }
+  wxCtl=null;
+  wxSetBusy(false);
+  renderWx();
+}
+function wxAuto(){if(!wx||Date.now()-wx.at>WX_TTL)wxFetch();}
+function renderWx(){
+  const now=$('wxNow'), days=$('wxDays'), upd=$('wxUpd'), foot=$('wxSrc');
+  $('wxBtn').textContent=wxBusy?'Recherche en cours…':(wx?'Actualiser':'Charger la météo');
+  const msg=wxMsgKey?'<p class="wx-msg" role="status">'+WX_MSG[wxMsgKey]+'</p>':'';
+  if(!wx){
+    now.innerHTML='<div class="wx-empty"><b>Pas encore de météo</b><span>Les conditions actuelles et les prévisions de Kerkennah viennent d’Open-Meteo.</span></div>'+msg;
+    days.innerHTML='<p class="wx-msg">Les prévisions apparaîtront ici.</p>';
+    if(!wxBusy)upd.textContent='';
+    foot.textContent='';
+    return;
+  }
+  const c=wx.cur, n=Date.now(), sn=sunTimes(dayStart(n)), night=n<sn.rise||n>sn.set;
+  let s='<div class="wx-now"><div class="wx-icon">'+wxIcon(c.cond,night)+'</div>'
+    +'<p class="wx-temp">'+f0(c.temp)+'<small>°C</small></p>'
+    +'<p class="wx-cond">'+(c.cond?COND[c.cond]:'')+'</p>'
+    +(c.feels!=null?'<p class="wx-feels">Ressenti '+f0(c.feels)+' °C</p>':'')
+    +'</div><dl class="wx-grid">';
+  const stat=function(t,v){return v?'<div class="wx-stat"><dt>'+t+'</dt><dd>'+v+'</dd></div>':'';};
+  s+=stat('Vent',c.wind!=null?f0(c.wind)+' <small>km/h'+(c.dir!=null?' · '+compass(c.dir):'')+'</small>':'');
+  s+=stat('Rafales',c.gust!=null?f0(c.gust)+' <small>km/h</small>':'');
+  s+=stat('Eau',c.sea!=null?f0(c.sea)+' <small>°C</small>':'');
+  s+=stat('Vagues',c.wave!=null?f1(c.wave)+' <small>m</small>':'');
+  s+=stat('Humidité',c.hum!=null?f0(c.hum)+' <small>%</small>':'');
+  s+=stat('Indice UV',c.uv!=null?f0(c.uv):'');
+  now.innerHTML=s+'</dl>'+msg;
+  const td=pickStr(S.today0);
+  days.innerHTML=wx.days.length?wx.days.map(function(d){
+    const p=d.date.split('-'), t=Date.UTC(+p[0],+p[1]-1,+p[2]);
+    const name=d.date===td?'Aujourd’hui':dfShort.format(new Date(t));
+    const sub=(d.cond?COND[d.cond]:'')+(d.wind!=null?(d.cond?' · ':'')+'vent '+f0(d.wind)+' km/h':'');
+    return '<div class="wx-day"><div class="d">'+name+'<small>'+sub+'</small></div>'+wxIcon(d.cond,false)
+      +'<span class="r">'+(d.rain!=null?f0(d.rain)+' %':'')+'</span>'
+      +'<span class="t">'+(d.max!=null?f0(d.max)+'°':'')+(d.min!=null?' <span>/ '+f0(d.min)+'°</span>':'')+'</span></div>';
+  }).join(''):'<p class="wx-msg">Pas de prévision à afficher.</p>';
+  if(!wxBusy){
+    const old=n-wx.at>WX_TTL;
+    upd.textContent='Mis à jour à '+hhmm(wx.at)+(dayStart(wx.at)!==dayStart(n)?' · '+lbl(dayStart(wx.at),dfShort):'')+(old?' · données anciennes':'');
+  }
+  foot.textContent='';
+  if(wx.src&&wx.src.length){
+    foot.appendChild(document.createTextNode('Sources : '));
+    wx.src.forEach(function(x,i){
+      const a=document.createElement('a');
+      a.href=x.url;a.target='_blank';a.rel='noopener noreferrer';
+      let host=x.url;try{host=new URL(x.url).hostname.replace(/^www\./,'');}catch(e){}
+      a.textContent=x.title||host;
+      if(i)foot.appendChild(document.createTextNode(' · '));
+      foot.appendChild(a);
+    });
+  }
+}
+$('wxBtn').onclick=function(){wxFetch();};
+$('wxStop').onclick=function(){if(wxCtl)wxCtl.abort();};
+wx=wxLoadCache();
+
+/* ---- Menu : deux pages, routées par le hash ---- */
+function showView(){
+  const w=location.hash==='#meteo'?'meteo':'marees';
+  $('view-marees').hidden=w!=='marees';
+  $('view-meteo').hidden=w!=='meteo';
+  if(w==='meteo')wxAuto();
+  $('pageTitle').textContent=w==='meteo'?'Météo Kerkennah':'Marées Kerkennah';
+  document.querySelectorAll('.nav a').forEach(function(a){
+    if(a.getAttribute('data-v')===w)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  });
+}
+
+S.today0=dayStart(Date.now());
+computeWins();
+renderAll();
+setInterval(tick,30000);
+window.addEventListener('hashchange',showView);
+showView();
+renderWx();
+if(window.ResizeObserver){
+  new ResizeObserver(()=>{const w=Math.floor($('chart').clientWidth);if(w&&Math.abs(w-lastW)>2)drawChart();}).observe($('chart'));
+}
+})();
+</script>
+
+</body>
+</html>
