@@ -92,10 +92,10 @@ h1{font-family:var(--font-display);font-weight:600;font-size:26px;line-height:1.
 .mini{display:block;width:min(260px,100%);height:auto;overflow:visible}
 .now-next span{display:block;font-size:13px;color:var(--ink-2)}
 .sea-clip{position:absolute;inset:0;overflow:hidden;border-radius:inherit;z-index:0;pointer-events:none}
-.sea{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--sea1);z-index:0;transition:height 2.4s cubic-bezier(.22,.8,.3,1);pointer-events:none}
-.wave{position:absolute;left:0;bottom:calc(100% - 1px);width:200%;height:16px;display:block;animation:drift 9s linear infinite}
+.sea{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--sea1);z-index:0;transition:height 2.8s cubic-bezier(.22,.8,.3,1);pointer-events:none}
+.wave{position:absolute;left:0;bottom:calc(100% - 1px);width:200%;height:24px;display:block;animation:drift 9s linear infinite}
 .wave path{fill:var(--sea1)}
-.wave.w2{height:13px;bottom:calc(100% - 1px);animation-duration:6s;animation-direction:reverse}
+.wave.w2{height:19px;bottom:calc(100% - 1px);animation-duration:6s;animation-direction:reverse}
 .wave.w2 path{fill:var(--sea2)}
 .now-next{display:block;width:max-content;max-width:100%;white-space:nowrap;background:var(--surface-2);color:var(--ink-2);border-radius:999px;padding:7px 18px;font-size:16px;font-weight:600}
 @media (max-width:360px){.now-next{font-size:14px;padding:6px 14px}}
@@ -142,22 +142,50 @@ h1{font-family:var(--font-display);font-weight:600;font-size:26px;line-height:1.
 .link{border:0;background:none;padding:0;font-size:13px;color:var(--water);text-decoration:underline;text-underline-offset:2px}
 #chart{margin-inline:0;margin-top:4px}
 #chart svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#chart .tide-curve{stroke-dasharray:1;stroke-dashoffset:1;animation:draw-tide 1.4s ease-out forwards}
+@keyframes draw-tide{to{stroke-dashoffset:0}}
 #chart text{font-family:var(--font-body);font-variant-numeric:tabular-nums}
 .legend{justify-content:center;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:4px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.legend i.star{width:auto;height:auto;border-radius:0;background:none!important;color:var(--swim);font-size:14px;font-style:normal;line-height:1}
 
 /* Tides of the day */
 .weekcard{display:grid;gap:10px}
+.weekcard>.eyebrow{text-align:center}
 .tablewrap{overflow-x:auto}
-.weekcard table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
-.weekcard th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding:0 10px 8px 0}
-.weekcard td{padding:10px 10px 10px 0;border-top:1px solid var(--line);vertical-align:top}
-.weekcard td:last-child,.weekcard th:last-child{padding-right:0}
-.weekcard td{white-space:nowrap}
+.weekcard table{width:100%;min-width:440px;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+.weekcard th:first-child,.weekcard td:first-child,.weekcard th:last-child,.weekcard td:last-child{width:30%}
+.weekcard th:nth-child(2),.weekcard td:nth-child(2),.weekcard th:nth-child(3),.weekcard td:nth-child(3){width:20%}
+.weekcard th,.weekcard td{text-align:center;padding:8px 10px;vertical-align:middle}
+.weekcard th{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.weekcard td{border-top:1px solid var(--line)}
+.weekcard th:nth-child(even),.weekcard td:nth-child(even){background:var(--night);box-shadow:inset 1px 0 var(--line),inset -1px 0 var(--line)}
+.weekcard td{white-space:nowrap;color:var(--swim-ink)}
 .weekcard td small{display:block;color:var(--ink-2);font-size:12px}
-.weekcard tr.today td:first-child{font-weight:600}
-.weekcard .go{color:var(--swim-ink);font-weight:600}
+.weekcard .day-name{font-weight:600}
+.weekcard .day-select{border:0;background:transparent;padding:0;font:inherit;color:var(--ink);cursor:pointer}
+.weekcard .day-select[aria-pressed="true"]{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.weekcard .tide-value{display:grid;justify-items:center;gap:2px}
+.weekcard .tide-value b{font-weight:600}
+.weekcard .tide-value small{font-size:12px}
+.weekcard .max-data,.weekcard .max-data small{color:var(--swim-ink)}
+.weekcard .min-data,.weekcard .min-data small{color:var(--morte-fg);font-weight:700}
+.weekcard .swim-icon{width:21px;height:21px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .weekcard .none{color:var(--ink-2)}
+.week-legend{display:flex;justify-content:center;gap:12px 18px;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;font-size:12px;color:var(--ink-2)}
+.week-legend span{display:inline-flex;align-items:center;gap:5px}
+.week-legend>span{flex:0 0 auto}
+.week-legend .max-icon,.week-legend .min-icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.week-legend .max-icon{color:var(--swim-ink)}
+.week-legend .min-icon{color:var(--morte-fg)}
+.week-legend .optimal-star{color:var(--swim-ink);font-size:16px;line-height:1}
+.week-slot-nav{display:grid;grid-template-columns:20px minmax(0,1fr) 20px;align-items:center;gap:2px}
+.week-slot-nav button{width:20px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--ink);font-size:22px;line-height:1}
+.week-slot-nav button:hover{background:var(--surface-2)}
+.week-slot-nav button:disabled{visibility:hidden;cursor:default}
+.week-slot-time{font-weight:600;color:var(--ink);font-size:12px;white-space:nowrap;text-align:center}
+.row{height:42px}
+.row.reserved{visibility:hidden}
 .monthcard{display:grid;gap:12px}
 .monthcard>.eyebrow,.monthcard>.hint{text-align:center}
 .mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -167,31 +195,44 @@ h1{font-family:var(--font-display);font-weight:600;font-size:26px;line-height:1.
 .cell.k-morte{background:var(--morte-bg);color:var(--morte-fg)}
 .cell.today{outline:2px solid var(--ink);outline-offset:1px}
 .cell.empty{background:none}
-.nav{display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px;width:max-content;max-width:100%;margin-inline:auto}
-.nav a{padding:7px 20px;border-radius:999px;font-weight:600;font-size:14px;color:var(--ink-2);text-decoration:none}
-.nav a[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.nav{position:relative;display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px;width:max-content;max-width:100%;margin-inline:auto}
+.nav:before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 12px)/2);border-radius:999px;background:var(--ink);transform:translateX(0);transition:transform .35s cubic-bezier(.22,.8,.3,1)}
+.nav[data-active="meteo"]:before{transform:translateX(calc(100% + 4px))}
+.nav a{position:relative;z-index:1;min-width:86px;text-align:center;padding:7px 20px;border-radius:999px;font-weight:600;font-size:14px;color:var(--ink-2);text-decoration:none;transition:color .25s ease}
+.nav a[aria-current="page"]{color:var(--bg)}
 .view{display:grid;gap:14px;min-width:0}
 .view[hidden],.wx-actions [hidden]{display:none}
-.btn{background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 20px;font-weight:600;font-size:14px}
-.btn[disabled]{opacity:.55;cursor:default}
-.wxcard{display:grid;gap:14px}
+.view-stage{min-width:0}
+.wxcard{display:grid;align-content:start;gap:14px;min-height:340px}
+.wxcard-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wx-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.wx-refresh{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface-2);color:var(--ink);transition:background .2s ease,transform .2s ease}
+.wx-refresh:hover{background:var(--water-soft)}
+.wx-refresh:active{transform:scale(.94)}
+.wx-refresh[disabled]{opacity:.6;cursor:default}
+.wx-refresh svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.wx-refresh[aria-busy="true"] svg{animation:wx-refresh-spin 1s linear infinite}
+@keyframes wx-refresh-spin{to{transform:rotate(360deg)}}
 .wx-now{display:grid;justify-items:center;gap:8px;text-align:center}
 .wx-icon svg{width:68px;height:68px;display:block}
+.wx-icon svg,.wx-day[aria-pressed="true"] svg{animation:weather-float 2.8s ease-in-out infinite}
+@keyframes weather-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .wx-temp{font-family:var(--font-display);font-weight:600;font-size:76px;line-height:1;font-variant-numeric:tabular-nums}
 .wx-temp small{font-size:28px;font-weight:500;color:var(--ink-2);vertical-align:top;margin-left:2px}
 .wx-cond{font-size:18px;font-weight:600}
 .wx-feels{color:var(--ink-2);font-size:14px}
 .wx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;margin:6px 0 0}
+.wxcard .wx-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .wx-stat{background:var(--surface-2);border-radius:12px;padding:10px 12px;text-align:left;min-width:0}
 .wx-stat dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+.wxcard .wx-stat dt{display:flex;align-items:center;gap:6px}
+.wxcard .wx-stat dt svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wx-stat dd{margin:2px 0 0;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
 .wx-stat dd small{font-weight:400;font-size:13px;color:var(--ink-2)}
 .wx-empty{display:grid;gap:8px;justify-items:center;text-align:center;padding:10px 0}
 .wx-empty b{font-family:var(--font-display);font-size:20px;font-weight:600}
 .wx-empty span{color:var(--ink-2);font-size:14px;max-width:34ch;text-wrap:balance}
-.wx-bar{display:grid;justify-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px}
 .wx-upd{margin:0;font-size:12px;color:var(--ink-2);text-align:center}
-.wx-actions{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
 .wx-day{display:grid;grid-template-columns:minmax(0,1fr) 32px 46px auto;align-items:center;gap:10px;padding:9px 0;border:0;border-top:1px solid var(--line);background:transparent;width:100%;font:inherit;color:inherit;text-align:left;font-variant-numeric:tabular-nums}
 .wx-day[aria-pressed="true"]{color:var(--water);background:var(--surface-2);border-radius:10px;padding-inline:6px}
 .wx-day:first-child{border-top:0}
@@ -240,8 +281,14 @@ h1{font-family:var(--font-display);font-weight:600;font-size:26px;line-height:1.
 
 footer{font-size:12px;line-height:1.55;color:var(--ink-2);display:grid;gap:8px}
 
-@media (max-width:380px){.level{font-size:66px}.swim-when{font-size:24px}.row{grid-template-columns:20px 1fr auto}.row .h{grid-column:3}.row .dur{display:none}}
-@media (prefers-reduced-motion:reduce){.sea{transition:none}.wave{animation:none}.halo{animation:none;opacity:.3}}
+@media (max-width:380px){.level{font-size:66px}.swim-when{font-size:24px}.row{grid-template-columns:20px 1fr auto}.row .h{grid-column:3}.row .dur{display:none}.wxcard .wx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){
+  .sea,.nav:before,.nav a,.wx-refresh{transition:none}
+  .wave,.halo,.wx-icon svg,.wx-day[aria-pressed="true"] svg{animation:none}
+  .wx-refresh svg{animation:none}
+  #chart .tide-curve{animation:none;stroke-dashoffset:0}
+  .halo{opacity:.3}
+}
 </style>
 
 </head>
@@ -254,17 +301,18 @@ footer{font-size:12px;line-height:1.55;color:var(--ink-2);display:grid;gap:8px}
     </div>
     <p class="clock" id="clock"></p>
   </header>
-  <nav class="nav" aria-label="Pages">
+  <nav class="nav" aria-label="Pages" data-active="marees">
     <a href="#marees" data-v="marees" aria-current="page">Marées</a>
     <a href="#meteo" data-v="meteo">Météo</a>
   </nav>
 
+  <div class="view-stage" id="viewStage">
   <div class="view" id="view-marees">
 
   <section class="card now" aria-labelledby="now-h">
     <div class="sea-clip" aria-hidden="true"><div class="sea" id="sea">
-      <svg class="wave w2" viewBox="0 0 1200 16" preserveAspectRatio="none"><path d="M0 8 Q 75 0 150 8 T 300 8 T 450 8 T 600 8 T 750 8 T 900 8 T 1050 8 T 1200 8 V16 H0 Z"/></svg>
-      <svg class="wave" viewBox="0 0 1200 16" preserveAspectRatio="none"><path d="M0 8 Q 100 16 200 8 T 400 8 T 600 8 T 800 8 T 1000 8 T 1200 8 V16 H0 Z"/></svg>
+      <svg class="wave w2" viewBox="0 0 1200 24" preserveAspectRatio="none"><path d="M0 12 Q 75 0 150 12 T 300 12 T 450 12 T 600 12 T 750 12 T 900 12 T 1050 12 T 1200 12 V24 H0 Z"/></svg>
+      <svg class="wave" viewBox="0 0 1200 24" preserveAspectRatio="none"><path d="M0 12 Q 100 24 200 12 T 400 12 T 600 12 T 800 12 T 1000 12 T 1200 12 V24 H0 Z"/></svg>
     </div></div>
     <div class="now-body">
       <p class="eyebrow" id="now-h">Niveau d’eau actuel</p>
@@ -294,7 +342,7 @@ footer{font-size:12px;line-height:1.55;color:var(--ink-2);display:grid;gap:8px}
     <div class="readout" id="readout" aria-live="off"></div>
     <div id="chart"></div>
     <div class="legend">
-      <span><i style="background:var(--swim-soft);border:1px solid var(--swim)"></i><span id="legSwim">Baignade conseillée</span></span>
+      <span><i class="star" aria-hidden="true">★</i><span id="legSwim">Intervalle optimal</span></span>
       <span><i style="background:var(--night);border:1px solid var(--line)"></i>Nuit</span>
     </div>
     <div class="tides">
@@ -307,14 +355,19 @@ footer{font-size:12px;line-height:1.55;color:var(--ink-2);display:grid;gap:8px}
   <div class="sep" role="separator"></div>
 
   <section class="card weekcard" aria-labelledby="week-h">
-    <p class="eyebrow" id="week-h">Semaine · pleines mers de jour</p>
+    <p class="eyebrow" id="week-h">Tableau hebdomadaire</p>
     <div class="tablewrap">
       <table>
-        <thead><tr><th scope="col">Jour</th><th scope="col">Pleine mer</th><th scope="col">Créneau pour nager</th></tr></thead>
+        <thead><tr><th scope="col">Jour</th><th scope="col" aria-label="Niveau maximal" title="Niveau maximal"><svg class="swim-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></th><th scope="col" aria-label="Niveau minimal" title="Niveau minimal"><svg class="swim-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></th><th scope="col" aria-label="Intervalle de baignade" title="Intervalle de baignade"><svg class="swim-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="6" r="2.2"/><path d="m9 10 4-1 4 2m-8-1-4 2m8-3-2-3m2 3 4-2M3 17c1.5-1 2.5-1 4 0s2.5 1 4 0 2.5-1 4 0 2.5 1 4 0"/></svg></th></tr></thead>
         <tbody id="weekBody"></tbody>
       </table>
     </div>
-    <p class="hint">Seules les pleines mers entre le lever et le coucher du soleil sont listées. Le créneau indique les heures où l’eau est haute et le courant faible.</p>
+    <div class="week-legend" aria-label="Légende du tableau">
+      <span><svg class="max-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg>Niveau max d’eau</span>
+      <span><svg class="min-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>Niveau min d’eau</span>
+      <span><b class="optimal-star" aria-hidden="true">★</b>Intervalle optimal</span>
+    </div>
+    <p class="hint">Les intervalles sont déterminés par le niveau d’eau et le courant, de jour comme en soirée. Vérifiez aussi les conditions locales et restez prudent, surtout la nuit.</p>
   </section>
 
   <div class="sep" role="separator"></div>
@@ -353,12 +406,17 @@ footer{font-size:12px;line-height:1.55;color:var(--ink-2);display:grid;gap:8px}
 
   <div class="view" id="view-meteo" hidden>
     <section class="card wxcard" aria-labelledby="wx-h">
-      <p class="eyebrow" id="wx-h">Conditions actuelles</p>
-      <div id="wxNow"></div>
-      <div class="wx-bar">
-        <p class="wx-upd" id="wxUpd"></p>
-        <div class="wx-actions"><button type="button" class="btn" id="wxBtn">Charger la météo</button><button type="button" class="link" id="wxStop" hidden>Arrêter</button></div>
+      <div class="wxcard-head">
+        <p class="eyebrow" id="wx-h">Conditions actuelles</p>
+        <div class="wx-actions">
+          <button type="button" class="wx-refresh" id="wxBtn" aria-label="Actualiser la météo" title="Actualiser la météo" aria-busy="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-4L4 9"/><path d="M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.9 4L20 15"/><path d="M20 19v-4h-4"/></svg>
+          </button>
+          <button type="button" class="link" id="wxStop" hidden>Arrêter</button>
+        </div>
       </div>
+      <div id="wxNow"></div>
+      <p class="wx-upd" id="wxUpd"></p>
     </section>
 
     <div class="sep" role="separator"></div>
@@ -374,6 +432,7 @@ footer{font-size:12px;line-height:1.55;color:var(--ink-2);display:grid;gap:8px}
       <p>Prévisions fournies par Open-Meteo, chargées à l’ouverture de la page et actualisables à tout moment. La dernière réponse est conservée sur cet appareil.</p>
       <p id="wxSrc"></p>
     </footer>
+  </div>
   </div>
 </main>
 
@@ -425,13 +484,15 @@ function extremes(t0,t1){
   return out;
 }
 const PROFILES={adulte:{minL:1.00,maxR:0.22},enfant:{minL:1.10,maxR:0.15}};
-function windows(from,to,prof){
+function windows(from,to,prof,daylightOnly){
+  if(daylightOnly==null)daylightOnly=true;
   const P=PROFILES[prof], step=300000, out=[], sun={};
   let cur=null;
   for(let t=from;t<to;t+=step){
     const d=dayStart(t), sn=sun[d]||(sun[d]=sunTimes(d));
     const L=level(t), R=Math.abs(rate(t));
-    const ok=t>=sn.rise+20*60000 && t<=sn.set-30*60000 && L>=P.minL && R<=P.maxR;
+    const daylight=!daylightOnly||(t>=sn.rise+20*60000&&t<=sn.set-30*60000);
+    const ok=daylight&&L>=P.minL&&R<=P.maxR;
     if(ok){
       const q=0.5*Math.min(1,(L-P.minL)/0.45)+0.5*(1-R/P.maxR);
       if(!cur) cur={s:t,e:t+step,sum:0,n:0,max:0};
@@ -538,7 +599,7 @@ function syncDate(){
   $('datePick').value=pickStr(d0);
   $('chart-h').textContent='Courbe de marée · '+(S.off===0?'aujourd’hui':lbl(d0,dfLong));
   const ws=selWins(d0);
-  $('legSwim').textContent='Baignade conseillée '+(ws.length?'de '+ws.map(function(w){return hhmm(w.s)+' à '+hhmm(w.e);}).join(' et de '):': aucun créneau ce jour');
+  $('legSwim').textContent='Intervalle optimal '+(ws.length?'de '+ws.map(function(w){return hhmm(w.s)+' à '+hhmm(w.e);}).join(' et de '):': aucun créneau ce jour');
 }
 function goDay(off){S.off=off;S.cursor=null;renderAll();}
 $('prevDay').onclick=()=>goDay(S.off-1);
@@ -605,12 +666,13 @@ function renderNow(){
   $('miniCurve').innerHTML=e?miniCurve(n,e,L):'';
   const pct=Math.min(1,Math.max(0,L/2))*100;
   const sea=$('sea');
+  seaPct=pct;
   if(!seaInit){
     seaInit=true;
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{sea.style.height=pct+'%';}));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{sea.style.height=seaPct+'%';}));
   }else sea.style.height=pct+'%';
 }
-let seaInit=false;
+let seaInit=false, seaPct=0;
 
 /* ---------- Swim card ---------- */
 function renderSwim(){
@@ -626,10 +688,11 @@ function renderSwim(){
 }
 
 /* ---------- Chart ---------- */
-let lastW=0;
+let lastW=0, tideChartAnimated=false;
 const G={};
 function drawChart(){
   const wrap=$('chart');
+  const animateCurve=!tideChartAnimated&&!$('view-marees').hidden;
   const W=Math.max(300,Math.floor(wrap.clientWidth)||340), H=236;
   lastW=W;
   const m={l:38,r:14,t:28,b:44}, pw=W-m.l-m.r, ph=H-m.t-m.b;
@@ -661,7 +724,7 @@ function drawChart(){
   let line='';
   for(let t=d0;t<=d1;t+=360000){line+=(line?'L':'M')+X(t).toFixed(1)+','+Y(level(t)).toFixed(1);}
   svg+='<path d="'+line+'L'+X(d1)+','+Y(0)+'L'+X(d0)+','+Y(0)+'Z" fill="url(#ga)" clip-path="url(#cp)"/>';
-  svg+='<path d="'+line+'" fill="none" stroke="var(--water)" stroke-width="2.5" stroke-linejoin="round" clip-path="url(#cp)"/>';
+  svg+='<path class="'+(animateCurve?'tide-curve':'')+'" pathLength="1" d="'+line+'" fill="none" stroke="var(--water)" stroke-width="2.5" stroke-linejoin="round" clip-path="url(#cp)"/>';
   /* extremes */
   extremes(d0,d1).forEach(e=>{
     const x=X(e.t), y=Y(e.h);
@@ -681,6 +744,7 @@ function drawChart(){
   svg+='<g id="cur"><line id="curLine" y1="'+m.t+'" y2="'+(m.t+ph)+'" stroke="var(--ink)" stroke-width="1.5"/><circle id="curDot" r="6" fill="var(--ink)" stroke="var(--surface)" stroke-width="2.5"/></g>';
   svg+='</svg>';
   wrap.innerHTML=svg;
+  if(animateCurve)tideChartAnimated=true;
   bindChart();
   setCursor(curT());
 }
@@ -722,31 +786,59 @@ function bindChart(){
 /* ---------- Tides of the selected day ---------- */
 function renderTides(){
   const d0=S.today0+S.off*DAY, d1=d0+DAY;
-  const ex=extremes(d0,d1), sn=sunTimes(d0);
+  const ex=extremes(d0,d1);
   $('tides-h').textContent='Marées · '+dayWord(d0).replace(/^./,c=>c.toUpperCase());
   const hs=ex.map(e=>e.h), range=hs.length?Math.max(...hs)-Math.min(...hs):0;
   const kind=tideKind(d0).label.toLowerCase();
   $('tidesSub').textContent=lbl(d0,dfLong)+' · marnage '+fm(range)+' m · '+kind;
   const up='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3l5 8H3z" fill="var(--water)"/></svg>';
   const dn='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13L3 5h10z" fill="var(--ink-2)"/></svg>';
-  $('tideRows').innerHTML=ex.map((e,i)=>{
-    const nx=ex[i+1];
-    return '<div class="row">'+(e.hi?up:dn)+'<span>'+(e.hi?'Pleine mer':'Basse mer')+'</span><b>'+hhmm(e.t)+'</b><span class="h">'+fm(e.h)+' m</span></div>';
-  }).join('');
+  const count=Math.max(4,ex.length), rows=[];
+  for(let i=0;i<count;i++){
+    const e=ex[i];
+    rows.push(e?'<div class="row">'+(e.hi?up:dn)+'<span>'+(e.hi?'Pleine mer':'Basse mer')+'</span><b>'+hhmm(e.t)+'</b><span class="h">'+fm(e.h)+' m</span></div>'
+      :'<div class="row reserved" aria-hidden="true"><span></span><span></span><b></b><span class="h"></span></div>');
+  }
+  $('tideRows').innerHTML=rows.join('');
 }
 
 function renderWeek(){
   const rows=[];
+  const slotsByDay=[];
+  const slotMarkup=function(wins,index){
+    if(!wins.length)return '<span class="none">—</span>';
+    const w=wins[index];
+    return '<div class="week-slot-nav">'
+      +'<button type="button" data-slot-step="-1" aria-label="Créneau précédent"'+(index===0?' disabled':'')+'>‹</button>'
+      +'<span class="week-slot-time" aria-live="polite">'+hhmm(w.s)+' – '+hhmm(w.e)+'</span>'
+      +'<button type="button" data-slot-step="1" aria-label="Créneau suivant"'+(index===wins.length-1?' disabled':'')+'>›</button></div>';
+  };
   for(let i=0;i<7;i++){
     const d0=S.today0+i*DAY, d1=d0+DAY, sn=sunTimes(d0);
-    const highs=extremes(d0,d1).filter(e=>e.hi&&e.t>=sn.rise&&e.t<=sn.set);
-    const wins=S.wins.filter(w=>w.s>=d0&&w.s<d1);
-    const day=i===0?'Aujourd’hui':(i===1?'Demain':lbl(d0,dfShort));
-    const hc=highs.length?highs.map(e=>hhmm(e.t)+' · '+fm(e.h)+' m').join('<br>'):'<span class="none">De nuit seulement</span>';
-    const wc=wins.length?wins.map(w=>'<span class="go">'+hhmm(w.s)+' – '+hhmm(w.e)+'</span>').join('<br>'):'<span class="none">Aucun</span>';
-    rows.push('<tr'+(i===0?' class="today"':'')+'><td>'+day+'<small>'+(i<2?lbl(d0,dfShort):'')+'</small></td><td>'+hc+'</td><td>'+wc+'</td></tr>');
+    const ex=extremes(d0,d1), max=ex.reduce((best,e)=>!best||e.h>best.h?e:best,null), min=ex.reduce((best,e)=>!best||e.h<best.h?e:best,null);
+    const wins=windows(d0,d1,S.prof,false), day=lbl(d0,dfShort);
+    const dayWins=wins.map(function(w,index){return {w,index};}).filter(function(x){const middle=(x.w.s+x.w.e)/2;return middle>=sn.rise&&middle<=sn.set;});
+    const candidates=dayWins.length?dayWins:wins.map(function(w,index){return {w,index};});
+    const firstSlot=candidates.reduce(function(best,x){return !best||x.w.q>best.w.q?x:best;},null);
+    slotsByDay[i]={wins:wins,index:firstSlot?firstSlot.index:0};
+    const levelCell=function(e,isMin){
+      if(!e)return '<span class="none">—</span>';
+      return '<span class="tide-value '+(isMin?'min-data':'max-data')+'"><b>'+fm(e.h)+' m</b><small>'+hhmm(e.t)+'</small></span>';
+    };
+    rows.push('<tr><td class="day-name"><button type="button" class="day-select" data-week-offset="'+i+'" aria-pressed="'+(S.off===i)+'">'+day+'</button></td><td>'+levelCell(max,false)+'</td><td>'+levelCell(min,true)+'</td>'
+      +'<td data-week-day="'+i+'">'+slotMarkup(wins,slotsByDay[i].index)+'</td></tr>');
   }
   $('weekBody').innerHTML=rows.join('');
+  $('weekBody').onclick=function(e){
+    const dayButton=e.target.closest('button[data-week-offset]');
+    if(dayButton){goDay(Number(dayButton.getAttribute('data-week-offset')));return;}
+    const button=e.target.closest('button[data-slot-step]');
+    if(!button||button.disabled)return;
+    const cell=button.closest('td[data-week-day]'), day=Number(cell.getAttribute('data-week-day')), data=slotsByDay[day];
+    if(!data||data.wins.length<2)return;
+    data.index=Math.max(0,Math.min(data.wins.length-1,data.index+Number(button.getAttribute('data-slot-step'))));
+    cell.innerHTML=slotMarkup(data.wins,data.index);
+  };
 }
 
 function renderSky(){
@@ -830,6 +922,14 @@ const ICONS={
   pluie:'<g transform="translate(0 -6)">'+CLOUD+'</g><path d="M15 36l-3 8M22 36l-3 8M29 36l-3 8M36 36l-3 8" stroke="var(--water)" stroke-width="2.8" stroke-linecap="round"/>',
   orage:'<g transform="translate(0 -6)">'+CLOUD+'</g><path d="M26 31l-6 8h6l-3 7 9-10h-6l3-5z" fill="var(--sun)" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
 };
+const WX_STAT_ICONS={
+  wind:'<path d="M3 8h12a3 3 0 1 0-3-3"/><path d="M3 12h16a2 2 0 1 1-2 2"/><path d="M3 16h9"/>',
+  gust:'<path d="M3 7h15a3 3 0 1 0-3-3"/><path d="M3 12h18"/><path d="M3 17h13a2 2 0 1 1-2 2"/>',
+  water:'<path d="M14 14.76V5a3 3 0 0 0-6 0v9.76a5 5 0 1 0 6 0Z"/><path d="M11 11v5"/>',
+  waves:'<path d="M2 9c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/>',
+  humidity:'<path d="M12 3s7 7.2 7 12a7 7 0 0 1-14 0c0-4.8 7-12 7-12Z"/><path d="M9 17a3 3 0 0 0 3 2"/>',
+  uv:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'
+};
 function wxIcon(c,night){
   let k=c||'nuageux';
   if(night&&k==='clair')k='nuit';
@@ -867,10 +967,16 @@ async function getJson(url,signal){
   return r.json();
 }
 const WX_MSG={other:'La météo n’a pas pu être chargée. Vérifie la connexion puis appuie sur Actualiser.'};
+function wxUpdateButton(){
+  const button=$('wxBtn'), label=wxBusy?'Chargement de la météo':'Actualiser la météo';
+  button.setAttribute('aria-label',label);
+  button.title=label;
+  button.setAttribute('aria-busy',String(wxBusy));
+}
 function wxSetBusy(b){
   wxBusy=b;
   $('wxBtn').disabled=b;
-  $('wxBtn').textContent=b?'Chargement…':(wx?'Actualiser':'Charger la météo');
+  wxUpdateButton();
   $('wxStop').hidden=!b;
 }
 async function wxFetch(){
@@ -941,7 +1047,7 @@ function renderWxDetail(day){
 }
 function renderWx(){
   const now=$('wxNow'), days=$('wxDays'), upd=$('wxUpd'), foot=$('wxSrc');
-  $('wxBtn').textContent=wxBusy?'Recherche en cours…':(wx?'Actualiser':'Charger la météo');
+  wxUpdateButton();
   const msg=wxMsgKey?'<p class="wx-msg" role="status">'+WX_MSG[wxMsgKey]+'</p>':'';
   if(!wx){
     now.innerHTML='<div class="wx-empty"><b>Pas encore de météo</b><span>Les conditions actuelles et les prévisions de Kerkennah viennent d’Open-Meteo.</span></div>'+msg;
@@ -957,13 +1063,13 @@ function renderWx(){
     +'<p class="wx-cond">'+(c.cond?COND[c.cond]:'')+'</p>'
     +(c.feels!=null?'<p class="wx-feels">Ressenti '+f0(c.feels)+' °C</p>':'')
     +'</div><dl class="wx-grid">';
-  const stat=function(t,v){return v!=null&&v!==''?'<div class="wx-stat"><dt>'+t+'</dt><dd>'+v+'</dd></div>':'';};
-  s+=stat('Vent',c.wind!=null?f0(c.wind)+' <small>km/h'+(c.dir!=null?' · '+compass(c.dir):'')+'</small>':'');
-  s+=stat('Rafales',c.gust!=null?f0(c.gust)+' <small>km/h</small>':'');
-  s+=stat('Eau',c.sea!=null?f0(c.sea)+' <small>°C</small>':'');
-  s+=stat('Vagues',c.wave!=null?f1(c.wave)+' <small>m</small>':'');
-  s+=stat('Humidité',c.hum!=null?f0(c.hum)+' <small>%</small>':'');
-  s+=stat('Indice UV',c.uv!=null?f0(c.uv):'');
+  const stat=function(t,v,icon){return v!=null&&v!==''?'<div class="wx-stat"><dt><svg viewBox="0 0 24 24" aria-hidden="true">'+WX_STAT_ICONS[icon]+'</svg>'+t+'</dt><dd>'+v+'</dd></div>':'';};
+  s+=stat('Vent',c.wind!=null?f0(c.wind)+' <small>km/h'+(c.dir!=null?' · '+compass(c.dir):'')+'</small>':'','wind');
+  s+=stat('Rafales',c.gust!=null?f0(c.gust)+' <small>km/h</small>':'','gust');
+  s+=stat('Eau',c.sea!=null?f0(c.sea)+' <small>°C</small>':'','water');
+  s+=stat('Vagues',c.wave!=null?f1(c.wave)+' <small>m</small>':'','waves');
+  s+=stat('Humidité',c.hum!=null?f0(c.hum)+' <small>%</small>':'','humidity');
+  s+=stat('Indice UV',c.uv!=null?f0(c.uv):'','uv');
   now.innerHTML=s+'</dl>'+msg;
   const td=pickStr(S.today0);
   if(!wx.days.some(function(day){return day.date===wxSelectedDate;}))wxSelectedDate=wx.days.find(function(day){return day.date===td;})?.date||wx.days[0]?.date||null;
@@ -1005,23 +1111,47 @@ wx=wxLoadCache();
 if(wx&&wx.days&&wx.days.length)wxSelectedDate=wx.days.find(function(day){return day.date===pickStr(S.today0);})?.date||wx.days[0].date;
 
 /* ---- Menu : deux pages, routées par le hash ---- */
+let viewInitialized=false;
 function showView(){
   const w=location.hash==='#meteo'?'meteo':'marees';
+  const initializing=!viewInitialized;
+  viewInitialized=true;
   $('view-marees').hidden=w!=='marees';
   $('view-meteo').hidden=w!=='meteo';
+  if(w==='marees'&&!initializing&&!tideChartAnimated)drawChart();
   if(w==='meteo')wxAuto();
   $('pageTitle').textContent=w==='meteo'?'Météo Kerkennah':'Marées Kerkennah';
+  document.querySelector('.nav').setAttribute('data-active',w);
   document.querySelectorAll('.nav a').forEach(function(a){
     if(a.getAttribute('data-v')===w)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
 }
 
+const pageStage=$('viewStage');
+let swipeStart=null;
+pageStage.addEventListener('pointerdown',function(e){
+  if(e.pointerType!=='touch'||e.button!==0||e.target.closest('a,button,input,select,textarea,#chart,.tablewrap,.week-legend'))return;
+  swipeStart={x:e.clientX,y:e.clientY};
+});
+pageStage.addEventListener('pointerup',function(e){
+  if(!swipeStart)return;
+  const dx=e.clientX-swipeStart.x, dy=e.clientY-swipeStart.y;
+  swipeStart=null;
+  if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.25)location.hash=dx<0?'#meteo':'#marees';
+});
+pageStage.addEventListener('pointercancel',function(){swipeStart=null;});
+pageStage.addEventListener('wheel',function(e){
+  if(Math.abs(e.deltaX)<45||Math.abs(e.deltaX)<Math.abs(e.deltaY)*1.2||e.target.closest('.tablewrap,.week-legend,.days'))return;
+  e.preventDefault();
+  location.hash=e.deltaX>0?'#meteo':'#marees';
+},{passive:false});
+
 S.today0=dayStart(Date.now());
 computeWins();
+showView();
 renderAll();
 setInterval(tick,30000);
 window.addEventListener('hashchange',showView);
-showView();
 renderWx();
 if(window.ResizeObserver){
   new ResizeObserver(()=>{const w=Math.floor($('chart').clientWidth);if(w&&Math.abs(w-lastW)>2)drawChart();}).observe($('chart'));
