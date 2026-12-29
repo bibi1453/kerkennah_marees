@@ -190,10 +190,11 @@ h1{font-family:var(--font-display);font-weight:600;font-size:26px;line-height:1.
 .monthcard>.eyebrow,.monthcard>.hint{text-align:center}
 .mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .dow{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);text-align:center;padding-bottom:2px}
-.cell{display:grid;place-items:center;min-height:40px;border-radius:10px;background:var(--surface-2);color:var(--ink-2);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.cell{display:grid;place-items:center;min-height:40px;border:0;padding:0;border-radius:10px;background:var(--surface-2);color:var(--ink-2);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
 .cell.k-vive{background:var(--vive-bg);color:var(--vive-fg)}
 .cell.k-morte{background:var(--morte-bg);color:var(--morte-fg)}
 .cell.today{outline:2px solid var(--ink);outline-offset:1px}
+.cell[aria-pressed="true"]{outline:2px solid var(--water);outline-offset:1px}
 .cell.empty{background:none}
 .nav{position:relative;display:flex;gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px;width:max-content;max-width:100%;margin-inline:auto}
 .nav:before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 12px)/2);border-radius:999px;background:var(--ink);transform:translateX(0);transition:transform .35s cubic-bezier(.22,.8,.3,1)}
@@ -358,16 +359,16 @@ footer{font-size:12px;line-height:1.55;color:var(--ink-2);display:grid;gap:8px}
     <p class="eyebrow" id="week-h">Tableau hebdomadaire</p>
     <div class="tablewrap">
       <table>
-        <thead><tr><th scope="col">Jour</th><th scope="col" aria-label="Niveau maximal" title="Niveau maximal"><svg class="swim-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></th><th scope="col" aria-label="Niveau minimal" title="Niveau minimal"><svg class="swim-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></th><th scope="col" aria-label="Intervalle de baignade" title="Intervalle de baignade"><svg class="swim-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="6" r="2.2"/><path d="m9 10 4-1 4 2m-8-1-4 2m8-3-2-3m2 3 4-2M3 17c1.5-1 2.5-1 4 0s2.5 1 4 0 2.5-1 4 0 2.5 1 4 0"/></svg></th></tr></thead>
+        <thead><tr><th scope="col">Jour</th><th scope="col" aria-label="Niveau maximal de jour" title="Niveau maximal de jour"><svg class="swim-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></th><th scope="col" aria-label="Niveau minimal de jour" title="Niveau minimal de jour"><svg class="swim-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></th><th scope="col" aria-label="Intervalle de baignade" title="Intervalle de baignade"><svg class="swim-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="6" r="2.2"/><path d="m9 10 4-1 4 2m-8-1-4 2m8-3-2-3m2 3 4-2M3 17c1.5-1 2.5-1 4 0s2.5 1 4 0 2.5-1 4 0 2.5 1 4 0"/></svg></th></tr></thead>
         <tbody id="weekBody"></tbody>
       </table>
     </div>
     <div class="week-legend" aria-label="Légende du tableau">
-      <span><svg class="max-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg>Niveau max d’eau</span>
-      <span><svg class="min-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>Niveau min d’eau</span>
+      <span><svg class="max-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg>Niveau max de jour</span>
+      <span><svg class="min-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg>Niveau min de jour</span>
       <span><b class="optimal-star" aria-hidden="true">★</b>Intervalle optimal</span>
     </div>
-    <p class="hint">Les intervalles sont déterminés par le niveau d’eau et le courant, de jour comme en soirée. Vérifiez aussi les conditions locales et restez prudent, surtout la nuit.</p>
+    <p class="hint">Les intervalles sont déterminés par le niveau d’eau et le courant en journée. Vérifiez aussi les conditions locales et restez prudent près des chenaux.</p>
   </section>
 
   <div class="sep" role="separator"></div>
@@ -382,11 +383,10 @@ footer{font-size:12px;line-height:1.55;color:var(--ink-2);display:grid;gap:8px}
     </div>
     <div class="mgrid" id="monGrid"></div>
     <div class="legend">
-      <span><i style="background:var(--vive-bg);border:1px solid var(--vive-fg)"></i>Vives-eaux</span>
-      <span><i style="background:var(--surface-2);border:1px solid var(--ink-2)"></i>Marée moyenne</span>
-      <span><i style="background:var(--morte-bg);border:1px solid var(--morte-fg)"></i>Mortes-eaux</span>
+      <span><i style="background:var(--vive-bg);border:1px solid var(--vive-fg)"></i>Vives-eaux de jour</span>
+      <span><i style="background:var(--morte-bg);border:1px solid var(--morte-fg)"></i>Mortes-eaux de jour</span>
     </div>
-    <p class="hint">Selon l’amplitude de la journée : 1,10 m ou plus en vives-eaux, 0,75 m ou moins en mortes-eaux.</p>
+    <p class="hint">Touchez un jour pour afficher sa courbe et ses horaires. Le classement suit la variation prévue du niveau d’eau entre le lever et le coucher du soleil : environ un tiers des journées aux plus faibles variations sont en mortes-eaux, les autres en vives-eaux. C’est une tendance, pas une garantie de baignade : vérifiez aussi le courant et les conditions locales.</p>
   </section>
 
   <div class="sep" role="separator"></div>
@@ -537,6 +537,31 @@ function moonEvents(d0){
 }
 const PHASES=['Nouvelle lune','Premier croissant','Premier quartier','Gibbeuse croissante','Pleine lune','Gibbeuse décroissante','Dernier quartier','Dernier croissant'];
 function phaseName(e){return PHASES[Math.floor(((e+22.5)%360)/45)];}
+const MOON_EVENTS=[{angle:90,label:'Premier quartier'},{angle:180,label:'Pleine lune'},{angle:270,label:'Dernier quartier'},{angle:360,label:'Nouvelle lune'}];
+function nextMoonEvent(t){
+  const step=6*HR, limit=t+35*DAY;
+  let left=t, leftAngle=moonPos(t).elong;
+  for(let right=t+step;right<=limit;right+=step){
+    let rightAngle=moonPos(right).elong;
+    if(rightAngle<leftAngle)rightAngle+=360;
+    const cycle=Math.floor(leftAngle/360)*360;
+    for(const event of MOON_EVENTS){
+      let target=cycle+event.angle;
+      if(target<=leftAngle)target+=360;
+      if(target>rightAngle)continue;
+      let lo=left,hi=right;
+      for(let i=0;i<24;i++){
+        const mid=(lo+hi)/2, raw=moonPos(mid).elong;
+        const angle=cycle+raw+(raw<leftAngle-cycle?360:0);
+        if(angle<target)lo=mid;else hi=mid;
+      }
+      return {t:hi,label:event.label};
+    }
+    left=right;
+    leftAngle=rightAngle;
+  }
+  throw new Error('Impossible de calculer la prochaine phase lunaire.');
+}
 function moonSvg(e){
   const r=20,c=22,k=(1-mcos(e))/2,rx=Math.abs(mcos(e))*r,wax=e<180,cres=k<0.5;
   let lit='';
@@ -567,6 +592,7 @@ const fdur=ms=>{const m=Math.max(0,Math.round(ms/60000)),h=Math.floor(m/60),r=m%
 const mk=o=>new Intl.DateTimeFormat('fr-FR',Object.assign({timeZone:'UTC'},o));
 const dfLong=mk({weekday:'long',day:'numeric',month:'long'});
 const dfShort=mk({weekday:'short',day:'numeric',month:'short'});
+const dfLunarEvent=mk({weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
 const dfWk=mk({weekday:'short'});
 const dfDay=mk({day:'numeric'});
 const lbl=(d0,f)=>f.format(new Date(d0+TZ));
@@ -641,14 +667,40 @@ function miniCurve(n,e,L){
     '<circle class="halo" cx="'+xn+'" cy="'+yn+'" r="15" fill="var(--water)" style="animation-delay:-'+((Date.now()%3600)/1000).toFixed(2)+'s"/>'+
     '<circle cx="'+xn+'" cy="'+yn+'" r="6.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5"/>';
 }
-function dayRange(d0){
-  let lo=9,hi=-9;
-  for(let t=d0;t<=d0+DAY;t+=600000){const v=level(t);if(v<lo)lo=v;if(v>hi)hi=v;}
-  return hi-lo;
+const daylightCache=new Map();
+function daylightExtremes(d0){
+  if(daylightCache.has(d0))return daylightCache.get(d0);
+  const sun=sunTimes(d0), points=[{t:sun.rise,h:level(sun.rise)}]
+    .concat(extremes(sun.rise,sun.set),{t:sun.set,h:level(sun.set)});
+  const result={
+    max:points.reduce((best,e)=>e.h>best.h?e:best),
+    min:points.reduce((best,e)=>e.h<best.h?e:best)
+  };
+  daylightCache.set(d0,result);
+  return result;
+}
+function daylightRange(d0){
+  const e=daylightExtremes(d0);
+  return e.max.h-e.min.h;
+}
+let daylightRangeReference=null;
+function daylightRangeReferenceLevel(){
+  if(daylightRangeReference!=null)return daylightRangeReference;
+  const start=Date.UTC(2026,0,1)-TZ, days=Math.ceil(29.53059), ranges=[];
+  for(let i=0;i<days;i++){
+    ranges.push(daylightRange(start+i*DAY));
+  }
+  ranges.sort((a,b)=>a-b);
+  const lowerCount=Math.floor(ranges.length/3);
+  if(lowerCount===0||lowerCount===ranges.length)throw new Error('Impossible de calculer le seuil des marées de jour.');
+  daylightRangeReference=(ranges[lowerCount-1]+ranges[lowerCount])/2;
+  return daylightRangeReference;
 }
 function tideKind(d0){
-  const r=dayRange(d0);
-  return r>=1.1?{k:'vive',label:'Vives-eaux'}:(r<=0.75?{k:'morte',label:'Mortes-eaux'}:{k:'moy',label:'Marée moyenne'});
+  const lowRange=daylightRange(d0)<=daylightRangeReferenceLevel();
+  return lowRange
+    ?{k:'morte',label:'Mortes-eaux de jour'}
+    :{k:'vive',label:'Vives-eaux de jour'};
 }
 function renderNow(){
   const n=Date.now(), L=level(n), R=rate(n);
@@ -660,7 +712,7 @@ function renderNow(){
   const tk=tideKind(dayStart(n)), tkEl=$('tideKind');
   tkEl.textContent=tk.label;
   tkEl.classList.remove('k-vive','k-morte');
-  if(tk.k!=='moy')tkEl.classList.add('k-'+tk.k);
+  tkEl.classList.add('k-'+tk.k);
   const mins=Math.max(1,Math.round(((e?e.t:n)-n)/60000));
   $('nextTide').innerHTML=e?'Mer '+(e.hi?'pleine':'basse')+' dans <b>'+(mins>=60?Math.floor(mins/60)+' h '+pad(mins%60)+' min':mins+' min')+'</b> ('+fm(e.h)+' m)':'';
   $('miniCurve').innerHTML=e?miniCurve(n,e,L):'';
@@ -788,9 +840,9 @@ function renderTides(){
   const d0=S.today0+S.off*DAY, d1=d0+DAY;
   const ex=extremes(d0,d1);
   $('tides-h').textContent='Marées · '+dayWord(d0).replace(/^./,c=>c.toUpperCase());
-  const hs=ex.map(e=>e.h), range=hs.length?Math.max(...hs)-Math.min(...hs):0;
+  const range=daylightRange(d0);
   const kind=tideKind(d0).label.toLowerCase();
-  $('tidesSub').textContent=lbl(d0,dfLong)+' · marnage '+fm(range)+' m · '+kind;
+  $('tidesSub').textContent=lbl(d0,dfLong)+' · variation de jour '+fm(range)+' m · '+kind;
   const up='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3l5 8H3z" fill="var(--water)"/></svg>';
   const dn='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13L3 5h10z" fill="var(--ink-2)"/></svg>';
   const count=Math.max(4,ex.length), rows=[];
@@ -815,8 +867,8 @@ function renderWeek(){
   };
   for(let i=0;i<7;i++){
     const d0=S.today0+i*DAY, d1=d0+DAY, sn=sunTimes(d0);
-    const ex=extremes(d0,d1), max=ex.reduce((best,e)=>!best||e.h>best.h?e:best,null), min=ex.reduce((best,e)=>!best||e.h<best.h?e:best,null);
-    const wins=windows(d0,d1,S.prof,false), day=lbl(d0,dfShort);
+    const ex=daylightExtremes(d0), max=ex.max, min=ex.min;
+    const wins=windows(d0,d1,S.prof), day=lbl(d0,dfShort);
     const dayWins=wins.map(function(w,index){return {w,index};}).filter(function(x){const middle=(x.w.s+x.w.e)/2;return middle>=sn.rise&&middle<=sn.set;});
     const candidates=dayWins.length?dayWins:wins.map(function(w,index){return {w,index};});
     const firstSlot=candidates.reduce(function(best,x){return !best||x.w.q>best.w.q?x:best;},null);
@@ -842,7 +894,7 @@ function renderWeek(){
 }
 
 function renderSky(){
-  const d0=S.today0+S.off*DAY, sunT=sunTimes(d0), mid=d0+12*HR, mp=moonPos(mid), ev=moonEvents(d0);
+  const d0=S.today0+S.off*DAY, sunT=sunTimes(d0), mid=d0+12*HR, mp=moonPos(mid), ev=moonEvents(d0), next=nextMoonEvent(mid);
   const ill=Math.round((1-mcos(mp.elong))/2*100);
   const row=function(a,b){return '<div class="srow"><dt>'+a+'</dt><dd>'+b+'</dd></div>';};
   const hj=hijri(mid);
@@ -859,7 +911,7 @@ function renderSky(){
   $('skyDate').textContent=lbl(d0,dfLong).replace(/^./,function(c){return c.toUpperCase();});
   $('skyBody').innerHTML=
     '<div class="sgroup"><h3>Soleil</h3><dl>'+row('Lever',hhmm(sunT.rise))+row('Coucher',hhmm(sunT.set))+row('Durée du jour',fdur(sunT.set-sunT.rise))+'</dl></div>'+
-    '<div class="sgroup"><h3>Lune</h3><div class="moonhead">'+moonSvg(mp.elong)+'<div><b>'+phaseName(mp.elong)+'</b><span>'+ill+' % éclairée</span></div></div><dl>'+row('Lever',ev.rise!=null?hhmm(ev.rise):'aucun ce jour')+row('Coucher',ev.set!=null?hhmm(ev.set):'aucun ce jour')+'</dl></div>'+
+    '<div class="sgroup"><h3>Lune</h3><div class="moonhead">'+moonSvg(mp.elong)+'<div><b>'+phaseName(mp.elong)+'</b><span>'+ill+' % éclairée</span></div></div><dl>'+row('Lever',ev.rise!=null?hhmm(ev.rise):'aucun ce jour')+row('Coucher',ev.set!=null?hhmm(ev.set):'aucun ce jour')+row('Prochain événement',next.label+' · '+dfLunarEvent.format(new Date(next.t+TZ)))+'</dl></div>'+
     '<div class="sgroup"><h3>Calendrier islamique</h3><dl>'+cal+'</dl></div>';
 }
 
@@ -877,10 +929,16 @@ function renderMonth(){
   for(let i=0;i<lead;i++)html+='<span class="cell empty"></span>';
   for(let d=1;d<=dim;d++){
     const d0=first-TZ+(d-1)*DAY, k=tideKind(d0);
-    html+='<span class="cell k-'+k.k+(d0===S.today0?' today':'')+'" aria-label="'+d+' '+mname+', '+k.label+'">'+d+'</span>';
+    html+='<button type="button" class="cell k-'+k.k+(d0===S.today0?' today':'')+'" data-month-day="'+d0+'" aria-pressed="'+(d0===S.today0+S.off*DAY)+'" aria-label="Afficher les marées du '+d+' '+mname+', '+k.label+'">'+d+'</button>';
   }
   $('monGrid').innerHTML=html;
 }
+$('monGrid').onclick=function(e){
+  const button=e.target.closest('button[data-month-day]');
+  if(!button)return;
+  const d0=Number(button.getAttribute('data-month-day'));
+  goDay(Math.round((d0-S.today0)/DAY));
+};
 function goMonth(y,m){const d=new Date(Date.UTC(y,m,1));S.mon={y:d.getUTCFullYear(),m:d.getUTCMonth()};renderMonth();}
 $('prevMon').onclick=function(){if(!S.mon)S.mon=curMonth();goMonth(S.mon.y,S.mon.m-1);};
 $('nextMon').onclick=function(){if(!S.mon)S.mon=curMonth();goMonth(S.mon.y,S.mon.m+1);};
